@@ -1,0 +1,165 @@
+{
+  "summary": [
+    {
+      "tenant_id": "T01",
+      "sommets": 188,
+      "degres_identiques": 188,
+      "ecarts_in_out": 0,
+      "absents": 0,
+      "degre_0": 8,
+      "composantes": 9
+    },
+    {
+      "tenant_id": "T02",
+      "sommets": 132,
+      "degres_identiques": 132,
+      "ecarts_in_out": 0,
+      "absents": 0,
+      "degre_0": 6,
+      "composantes": 7
+    },
+    {
+      "tenant_id": "T03",
+      "sommets": 96,
+      "degres_identiques": 96,
+      "ecarts_in_out": 0,
+      "absents": 0,
+      "degre_0": 1,
+      "composantes": 2
+    },
+    {
+      "tenant_id": "T04",
+      "sommets": 62,
+      "degres_identiques": 62,
+      "ecarts_in_out": 0,
+      "absents": 0,
+      "degre_0": 2,
+      "composantes": 3
+    }
+  ],
+  "mismatches": 0,
+  "graphx_ms": [
+    {
+      "tenant_id": "T01",
+      "step": "build",
+      "ms": 1990,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T01",
+      "step": "degrees",
+      "ms": 198,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T01",
+      "step": "connectedComponents",
+      "ms": 769,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T01",
+      "step": "pageRank",
+      "ms": 602,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T02",
+      "step": "build",
+      "ms": 123,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T02",
+      "step": "degrees",
+      "ms": 69,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T02",
+      "step": "connectedComponents",
+      "ms": 492,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T02",
+      "step": "pageRank",
+      "ms": 531,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T03",
+      "step": "build",
+      "ms": 226,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T03",
+      "step": "degrees",
+      "ms": 115,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T03",
+      "step": "connectedComponents",
+      "ms": 1022,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T03",
+      "step": "pageRank",
+      "ms": 879,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T04",
+      "step": "build",
+      "ms": 112,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T04",
+      "step": "degrees",
+      "ms": 49,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T04",
+      "step": "connectedComponents",
+      "ms": 492,
+      "moteur": "GraphX (Scala)"
+    },
+    {
+      "tenant_id": "T04",
+      "step": "pageRank",
+      "ms": 414,
+      "moteur": "GraphX (Scala)"
+    }
+  ],
+  "graphframes_ms": [
+    {
+      "ms": 518,
+      "step": "degrees",
+      "tenant_id": "T01",
+      "moteur": "GraphFrames (PySpark)"
+    },
+    {
+      "ms": 462,
+      "step": "degrees",
+      "tenant_id": "T02",
+      "moteur": "GraphFrames (PySpark)"
+    },
+    {
+      "ms": 435,
+      "step": "degrees",
+      "tenant_id": "T03",
+      "moteur": "GraphFrames (PySpark)"
+    },
+    {
+      "ms": 616,
+      "step": "degrees",
+      "tenant_id": "T04",
+      "moteur": "GraphFrames (PySpark)"
+    }
+  ]
+}

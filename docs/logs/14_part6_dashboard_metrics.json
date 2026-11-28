@@ -1,0 +1,60 @@
+{
+  "generated_at": "2026-11-28T22:01:13Z",
+  "tenants": [
+    {
+      "tenant_id": "T01",
+      "users": 150,
+      "roles": 8,
+      "resources": 30,
+      "has_role": 200,
+      "can_access": 40,
+      "accessed": 384,
+      "alerts": {
+        "medium": 1,
+        "high": 1,
+        "low": 7
+      }
+    },
+    {
+      "tenant_id": "T02",
+      "users": 100,
+      "roles": 8,
+      "resources": 24,
+      "has_role": 122,
+      "can_access": 46,
+      "accessed": 238,
+      "alerts": {
+        "high": 1,
+        "critical": 1,
+        "low": 6
+      }
+    },
+    {
+      "tenant_id": "T03",
+      "users": 70,
+      "roles": 8,
+      "resources": 18,
+      "has_role": 97,
+      "can_access": 47,
+      "accessed": 178,
+      "alerts": {
+        "medium": 1,
+        "high": 1,
+        "critical": 1,
+        "low": 1
+      }
+    },
+    {
+      "tenant_id": "T04",
+      "users": 41,
+      "roles": 8,
+      "resources": 13,
+      "has_role": 52,
+      "can_access": 37,
+      "accessed": 92,
+      "alerts": {
+        "low": 2
+      }
+    }
+  ]
+}

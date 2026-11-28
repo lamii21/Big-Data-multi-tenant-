@@ -1,0 +1,15 @@
+ Volume saas-bigdata_sbt-cache  Creating
+ Volume saas-bigdata_sbt-cache  Created
+ Volume saas-bigdata_ivy-cache  Creating
+ Volume saas-bigdata_ivy-cache  Created
+ Volume saas-bigdata_sbt-home  Creating
+ Volume saas-bigdata_sbt-home  Created
+[info] welcome to sbt 1.11.3 (Eclipse Adoptium Java 17.0.15)
+[info] loading project definition from /workspace/graph/graphx-scala/project
+[info] loading settings for project graphx-scala from build.sbt...
+[info] set current project to graphx-analysis (in build file:/workspace/graph/graphx-scala/)
+[info] compiling 1 Scala source to /workspace/graph/graphx-scala/target/scala-2.12/classes ...
+[info] Non-compiled module 'compiler-bridge_2.12' for Scala 2.12.18. Compiling...
+[info]   Compilation completed in 14.574s.
+[info] done compiling
+[success] Total time: 57 s, completed Nov 28, 2026, 9:59:44 PM

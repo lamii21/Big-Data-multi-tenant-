@@ -1,0 +1,167 @@
+26/11/28 22:01:45 INFO SparkContext: Running Spark version 3.5.9
+26/11/28 22:01:45 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/11/28 22:01:45 INFO SparkContext: Java version 17.0.19
+26/11/28 22:01:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/11/28 22:01:46 INFO ResourceUtils: ==============================================================
+26/11/28 22:01:46 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/28 22:01:46 INFO ResourceUtils: ==============================================================
+26/11/28 22:01:46 INFO SparkContext: Submitted application: part6-graphx
+26/11/28 22:01:46 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 2048, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/11/28 22:01:46 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/11/28 22:01:46 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/28 22:01:46 INFO SecurityManager: Changing view acls to: spark
+26/11/28 22:01:46 INFO SecurityManager: Changing modify acls to: spark
+26/11/28 22:01:46 INFO SecurityManager: Changing view acls groups to:
+26/11/28 22:01:46 INFO SecurityManager: Changing modify acls groups to:
+26/11/28 22:01:46 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/11/28 22:01:46 INFO Utils: Successfully started service 'sparkDriver' on port 43027.
+26/11/28 22:01:46 INFO SparkEnv: Registering MapOutputTracker
+26/11/28 22:01:46 INFO SparkEnv: Registering BlockManagerMaster
+26/11/28 22:01:46 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/28 22:01:46 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/28 22:01:46 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/28 22:01:46 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-2c68b146-e955-4110-81a8-447a26ae9731
+26/11/28 22:01:46 INFO MemoryStore: MemoryStore started with capacity 1048.8 MiB
+26/11/28 22:01:46 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/28 22:01:46 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/11/28 22:01:46 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/11/28 22:01:46 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/11/28 22:01:46 INFO SparkContext: Added JAR file:/workspace/graph/graphx-scala/target/scala-2.12/graphx-analysis_2.12-1.0.0.jar at spark://jupyter:43027/jars/graphx-analysis_2.12-1.0.0.jar with timestamp 1795903305903
+26/11/28 22:01:46 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/11/28 22:01:46 INFO TransportClientFactory: Successfully created connection to spark-master/172.22.0.3:7077 after 18 ms (0 ms spent in bootstraps)
+26/11/28 22:01:46 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261128220146-0004
+26/11/28 22:01:46 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261128220146-0004/0 on worker-20261128105712-172.22.0.8-40553 (172.22.0.8:40553) with 2 core(s)
+26/11/28 22:01:46 INFO StandaloneSchedulerBackend: Granted executor ID app-20261128220146-0004/0 on hostPort 172.22.0.8:40553 with 2 core(s), 2.0 GiB RAM
+26/11/28 22:01:46 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261128220146-0004/1 on worker-20261128105712-172.22.0.7-35917 (172.22.0.7:35917) with 2 core(s)
+26/11/28 22:01:46 INFO StandaloneSchedulerBackend: Granted executor ID app-20261128220146-0004/1 on hostPort 172.22.0.7:35917 with 2 core(s), 2.0 GiB RAM
+26/11/28 22:01:46 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41877.
+26/11/28 22:01:46 INFO NettyBlockTransferService: Server created on jupyter:41877
+26/11/28 22:01:46 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/28 22:01:46 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, jupyter, 41877, None)
+26/11/28 22:01:46 INFO BlockManagerMasterEndpoint: Registering block manager jupyter:41877 with 1048.8 MiB RAM, BlockManagerId(driver, jupyter, 41877, None)
+26/11/28 22:01:46 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, jupyter, 41877, None)
+26/11/28 22:01:46 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, jupyter, 41877, None)
+26/11/28 22:01:46 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261128220146-0004/0 is now RUNNING
+26/11/28 22:01:46 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261128220146-0004/1 is now RUNNING
+26/11/28 22:01:46 INFO SingleEventLogFileWriter: Logging events to file:/opt/spark/spark-events/app-20261128220146-0004.inprogress
+26/11/28 22:01:47 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/11/28 22:01:48 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+GraphX 3.5.9 — sommets=478 arêtes=1533 tenants=T01,T02,T03,T04
+
+=== Tenant T01 : 188 sommets, 624 arêtes internes
+composantes connexes : 9 — tailles : 180, 1, 1, 1, 1, 1, 1, 1, 1
+top 5 PageRank :
++-------------+--------+----------------+------+------------------+
+|id           |type    |name            |degree|pagerank          |
++-------------+--------+----------------+------+------------------+
+|T01:S:0001   |resource|wiki            |96    |17.370888170826607|
+|T01:S:0030   |resource|repository-30   |53    |8.435150658117852 |
+|T01:R:viewer |role    |viewer          |60    |7.394311730261918 |
+|T01:S:0002   |resource|status-dashboard|28    |6.942633827018609 |
+|T01:R:support|role    |support         |54    |6.3182447102969   |
++-------------+--------+----------------+------+------------------+
+only showing top 5 rows
+
+top 3 degrés :
++-------------+--------+------+---------+----------+
+|id           |type    |degree|in_degree|out_degree|
++-------------+--------+------+---------+----------+
+|T01:S:0001   |resource|96    |96       |0         |
+|T01:R:viewer |role    |60    |58       |2         |
+|T01:R:support|role    |54    |48       |6         |
++-------------+--------+------+---------+----------+
+only showing top 3 rows
+
+
+=== Tenant T02 : 132 sommets, 405 arêtes internes
+composantes connexes : 7 — tailles : 126, 1, 1, 1, 1, 1, 1
+top 5 PageRank :
++---------------+--------+-------------------+------+------------------+
+|id             |type    |name               |degree|pagerank          |
++---------------+--------+-------------------+------+------------------+
+|T02:S:0001     |resource|wiki               |57    |9.940579022180271 |
+|T02:S:0005     |resource|customer-records-db|28    |6.187977261385598 |
+|T02:R:developer|role    |developer          |38    |5.373145651886017 |
+|T02:S:0022     |resource|bucket-22          |21    |3.9731860670892436|
+|T02:R:viewer   |role    |viewer             |29    |3.917085990641666 |
++---------------+--------+-------------------+------+------------------+
+only showing top 5 rows
+
+top 3 degrés :
++---------------+--------+------+---------+----------+
+|id             |type    |degree|in_degree|out_degree|
++---------------+--------+------+---------+----------+
+|T02:S:0001     |resource|57    |57       |0         |
+|T02:R:developer|role    |38    |32       |6         |
+|T02:R:support  |role    |30    |24       |6         |
++---------------+--------+------+---------+----------+
+only showing top 3 rows
+
+
+=== Tenant T03 : 96 sommets, 321 arêtes internes
+composantes connexes : 2 — tailles : 95, 1
+top 5 PageRank :
++------------+--------+----------------+------+------------------+
+|id          |type    |name            |degree|pagerank          |
++------------+--------+----------------+------+------------------+
+|T03:S:0001  |resource|wiki            |40    |7.808457988308047 |
+|T03:S:0016  |resource|database-16     |24    |3.9737932252668053|
+|T03:R:viewer|role    |viewer          |30    |3.8750860287019626|
+|T03:S:0007  |resource|database-07     |24    |3.6882911456420526|
+|T03:S:0002  |resource|status-dashboard|11    |3.31985229609545  |
++------------+--------+----------------+------+------------------+
+only showing top 5 rows
+
+top 3 degrés :
++-------------+--------+------+---------+----------+
+|id           |type    |degree|in_degree|out_degree|
++-------------+--------+------+---------+----------+
+|T03:S:0001   |resource|40    |40       |0         |
+|T03:R:viewer |role    |30    |28       |2         |
+|T03:R:support|role    |28    |21       |7         |
++-------------+--------+------+---------+----------+
+only showing top 3 rows
+
+
+=== Tenant T04 : 62 sommets, 181 arêtes internes
+composantes connexes : 3 — tailles : 60, 1, 1
+top 5 PageRank :
++----------+--------+----------------+------+------------------+
+|id        |type    |name            |degree|pagerank          |
++----------+--------+----------------+------+------------------+
+|T04:S:0001|resource|wiki            |29    |6.1936263967565965|
+|T04:S:0011|resource|database-11     |18    |3.2833849119285863|
+|T04:S:0006|resource|database-06     |16    |3.0060837011029227|
+|T04:S:0012|resource|database-12     |14    |2.7870978599948213|
+|T04:S:0002|resource|status-dashboard|9     |2.5882809821871824|
++----------+--------+----------------+------+------------------+
+only showing top 5 rows
+
+top 3 degrés :
++------------+--------+------+---------+----------+
+|id          |type    |degree|in_degree|out_degree|
++------------+--------+------+---------+----------+
+|T04:S:0001  |resource|29    |29       |0         |
+|T04:S:0011  |resource|18    |18       |0         |
+|T04:R:viewer|role    |16    |14       |2         |
++------------+--------+------+---------+----------+
+only showing top 3 rows
+
+
+Temps GraphX (ms) :
+TIMING T01 build                  1990
+TIMING T01 degrees                 198
+TIMING T01 connectedComponents     769
+TIMING T01 pageRank                602
+TIMING T02 build                   123
+TIMING T02 degrees                  69
+TIMING T02 connectedComponents     492
+TIMING T02 pageRank                531
+TIMING T03 build                   226
+TIMING T03 degrees                 115
+TIMING T03 connectedComponents    1022
+TIMING T03 pageRank                879
+TIMING T04 build                   112
+TIMING T04 degrees                  49
+TIMING T04 connectedComponents     492
+TIMING T04 pageRank                414

@@ -1,0 +1,304 @@
+===== cellule 1
+Spark 3.5.9 | JAR GraphFrames : ['graphframes-0.8.3-spark3.5-s_2.12.jar'] | module Python : /usr/local/lib/python3.10/dist-packages/graphframes/__init__.py
+
+===== cellule 3
+{
+ "sommets": 478,
+ "aretes": 1533,
+ "id_uniques": true,
+ "vid_uniques": true,
+ "aretes_pendantes": 0
+}
+
+root
+ |-- vid: long (nullable = true)
+ |-- id: string (nullable = true)
+ |-- tenant_id: string (nullable = true)
+ |-- type: string (nullable = true)
+ |-- name: string (nullable = true)
+ |-- department: string (nullable = true)
+ |-- kind: string (nullable = true)
+ |-- sensitivity: string (nullable = true)
+
+root
+ |-- src: string (nullable = true)
+ |-- dst: string (nullable = true)
+ |-- relationship: string (nullable = true)
+ |-- weight: integer (nullable = true)
+ |-- src_vid: long (nullable = true)
+ |-- dst_vid: long (nullable = true)
+ |-- src_tenant: string (nullable = true)
+ |-- dst_tenant: string (nullable = true)
+
+
++-------+---------------+---------+----+---------+----------+----+-----------+
+|vid    |id             |tenant_id|type|name     |department|kind|sensitivity|
++-------+---------------+---------+----+---------+----------+----+-----------+
+|1000001|T01:R:admin    |T01      |role|admin    |NULL      |NULL|NULL       |
+|1000002|T01:R:analyst  |T01      |role|analyst  |NULL      |NULL|NULL       |
+|1000003|T01:R:auditor  |T01      |role|auditor  |NULL      |NULL|NULL       |
+|1000004|T01:R:developer|T01      |role|developer|NULL      |NULL|NULL       |
+|1000005|T01:R:finance  |T01      |role|finance  |NULL      |NULL|NULL       |
++-------+---------------+---------+----+---------+----------+----+-----------+
+only showing top 5 rows
+
+
+===== cellule 5
++---------+----+----+--------+--------+----------+--------+
+|tenant_id|user|role|resource|HAS_ROLE|CAN_ACCESS|ACCESSED|
++---------+----+----+--------+--------+----------+--------+
+|T01      |150 |8   |30      |200     |40        |384     |
+|T02      |100 |8   |24      |122     |46        |238     |
+|T03      |70  |8   |18      |97      |47        |178     |
+|T04      |41  |8   |13      |52      |37        |92      |
++---------+----+----+--------+--------+----------+--------+
+
+
+relations mal typées : aucune
+
+arêtes inter-tenant : 2 sur 1533
+
++----------+--------+------------+-----------+--------+----------+----------+
+|src       |src_type|relationship|dst        |dst_type|src_tenant|dst_tenant|
++----------+--------+------------+-----------+--------+----------+----------+
+|T02:U:0015|user    |HAS_ROLE    |T04:R:admin|role    |T02       |T04       |
+|T03:R:ops |role    |CAN_ACCESS  |T01:S:0004 |resource|T03       |T01       |
++----------+--------+------------+-----------+--------+----------+----------+
+
+
+===== cellule 7
+chaînes utilisateur -> rôle -> ressource : 2217 (0.52 s)
+
++---------+-------+----------------------+--------------------+
+|tenant_id|chaines|couples_user_ressource|chaines_inter_tenant|
++---------+-------+----------------------+--------------------+
+|      T01|    827|                   768|                   0|
+|      T02|    682|                   640|                   5|
+|      T03|    503|                   458|                   5|
+|      T04|    205|                   193|                   0|
++---------+-------+----------------------+--------------------+
+
++---------+----------+-----------+----------+-----------+--------------+
+|tenant_id|user      |role       |resource  |sensitivity|crosses_tenant|
++---------+----------+-----------+----------+-----------+--------------+
+|T03      |T03:U:0015|T03:R:ops  |T01:S:0004|low        |true          |
+|T03      |T03:U:0027|T03:R:ops  |T01:S:0004|low        |true          |
+|T03      |T03:U:0048|T03:R:ops  |T01:S:0004|low        |true          |
+|T03      |T03:U:0052|T03:R:ops  |T01:S:0004|low        |true          |
+|T03      |T03:U:0058|T03:R:ops  |T01:S:0004|low        |true          |
+|T02      |T02:U:0015|T04:R:admin|T04:S:0012|high       |true          |
+|T02      |T02:U:0015|T04:R:admin|T04:S:0011|high       |true          |
+|T02      |T02:U:0015|T04:R:admin|T04:S:0010|high       |true          |
+|T02      |T02:U:0015|T04:R:admin|T04:S:0009|low        |true          |
+|T02      |T02:U:0015|T04:R:admin|T04:S:0006|high       |true          |
++---------+----------+-----------+----------+-----------+--------------+
+
+
++---------+----------+-----------+----------+-----------+--------------+
+|tenant_id|user      |role       |resource  |sensitivity|crosses_tenant|
++---------+----------+-----------+----------+-----------+--------------+
+|T01      |T01:U:0001|T01:R:admin|T01:S:0029|low        |false         |
+|T01      |T01:U:0001|T01:R:admin|T01:S:0028|medium     |false         |
+|T01      |T01:U:0001|T01:R:admin|T01:S:0025|high       |false         |
+|T01      |T01:U:0001|T01:R:admin|T01:S:0019|medium     |false         |
+|T01      |T01:U:0001|T01:R:admin|T01:S:0017|high       |false         |
++---------+----------+-----------+----------+-----------+--------------+
+only showing top 5 rows
+
+accès sans permission :
+
++----------+----------+---------+-----------+--------+
+|user      |resource  |tenant_id|sensitivity|accesses|
++----------+----------+---------+-----------+--------+
+|T01:U:0042|T01:S:0003|T01      |high       |57      |
++----------+----------+---------+-----------+--------+
+
+
+===== cellule 8
+Distribution du nombre de rôles par utilisateur :
+
++-----+-----+
+|roles|count|
++-----+-----+
+|    1|  259|
+|    2|   97|
+|    3|    2|
+|    5|    1|
+|    7|    1|
++-----+-----+
+
+Utilisateurs cumulant le plus de rôles :
+
++----------+---------+-------------+-----+
+|id        |tenant_id|department   |roles|
++----------+---------+-------------+-----+
+|T01:U:0007|T01      |data         |7    |
+|T03:U:0012|T03      |engineering  |5    |
+|T02:U:0015|T02      |engineering  |3    |
+|T03:U:0001|T03      |customer-care|3    |
+|T01:U:0001|T01      |finance      |2    |
+|T01:U:0002|T01      |it           |2    |
++----------+---------+-------------+-----+
+only showing top 6 rows
+
+Ressources les plus accessibles :
+
++---------+----------+-------------------+-----------+-----+----------------+------------+-----------+
+|tenant_id|id        |name               |sensitivity|roles|users_can_access|tenant_users|share_users|
++---------+----------+-------------------+-----------+-----+----------------+------------+-----------+
+|T02      |T02:S:0005|customer-records-db|high       |8    |100             |100         |1.0        |
+|T01      |T01:S:0001|wiki               |public     |7    |150             |150         |1.0        |
+|T02      |T02:S:0001|wiki               |public     |7    |100             |100         |1.0        |
+|T03      |T03:S:0001|wiki               |public     |7    |70              |70          |1.0        |
+|T04      |T04:S:0001|wiki               |public     |7    |40              |41          |0.976      |
+|T03      |T03:S:0007|database-07        |high       |6    |51              |70          |0.729      |
+|T04      |T04:S:0012|database-12        |high       |5    |25              |41          |0.61       |
+|T04      |T04:S:0006|database-06        |high       |4    |26              |41          |0.634      |
+|T04      |T04:S:0011|database-11        |high       |4    |23              |41          |0.561      |
+|T03      |T03:S:0016|database-16        |low        |4    |38              |70          |0.543      |
++---------+----------+-------------------+-----------+-----+----------------+------------+-----------+
+only showing top 10 rows
+
+Degrés les plus élevés (in + out) :
++---------------+---------+--------+-------------+--------+---------+------+
+|id             |tenant_id|type    |name         |inDegree|outDegree|degree|
++---------------+---------+--------+-------------+--------+---------+------+
+|T01:S:0001     |T01      |resource|wiki         |96      |0        |96    |
+|T01:R:viewer   |T01      |role    |viewer       |58      |2        |60    |
+|T02:S:0001     |T02      |resource|wiki         |57      |0        |57    |
+|T01:R:support  |T01      |role    |support      |48      |6        |54    |
+|T01:S:0030     |T01      |resource|repository-30|53      |0        |53    |
+|T01:R:developer|T01      |role    |developer    |42      |4        |46    |
+|T03:S:0001     |T03      |resource|wiki         |40      |0        |40    |
+|T02:R:developer|T02      |role    |developer    |32      |6        |38    |
++---------------+---------+--------+-------------+--------+---------+------+
+only showing top 8 rows
+
+
+===== cellule 10
++----------------------------+--------+---------+----------+-------------------------------+
+|rule                        |severity|tenant_id|subject   |reason                         |
++----------------------------+--------+---------+----------+-------------------------------+
+|R3_cross_tenant             |critical|T02      |T02:U:0015|HAS_ROLE T04:R:admin           |
+|R3_cross_tenant             |critical|T03      |T03:R:ops |CAN_ACCESS T01:S:0004          |
+|R2_access_concentration     |high    |T02      |T02:S:0005|8 rôles, 100 % des utilisateurs|
+|R2_access_concentration     |high    |T03      |T03:S:0007|6 rôles, 72 % des utilisateurs |
+|R4_access_without_permission|high    |T01      |T01:U:0042|57 accès à T01:S:0003          |
+|R5_isolated_vertex          |low     |T01      |T01:S:0006|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T01      |T01:S:0007|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T01      |T01:S:0013|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T01      |T01:S:0015|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T01      |T01:S:0018|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T01      |T01:S:0026|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T01      |T01:S:0027|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T02      |T02:S:0003|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T02      |T02:S:0009|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T02      |T02:S:0014|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T02      |T02:S:0018|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T02      |T02:S:0020|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T02      |T02:S:0024|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T03      |T03:S:0018|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T04      |T04:S:9001|degré 0 (resource)             |
+|R5_isolated_vertex          |low     |T04      |T04:U:9001|degré 0 (user)                 |
+|R1_role_accumulation        |medium  |T01      |T01:U:0007|7 rôles                        |
+|R1_role_accumulation        |medium  |T03      |T03:U:0012|5 rôles                        |
++----------------------------+--------+---------+----------+-------------------------------+
+
+R2-naïf (sans exclure les ressources publiques) :
+
++----------+---------+-------------------+-----------+-----+-----------+
+|id        |tenant_id|name               |sensitivity|roles|share_users|
++----------+---------+-------------------+-----------+-----+-----------+
+|T01:S:0001|T01      |wiki               |public     |7    |1.0        |
+|T02:S:0001|T02      |wiki               |public     |7    |1.0        |
+|T02:S:0005|T02      |customer-records-db|high       |8    |1.0        |
+|T03:S:0001|T03      |wiki               |public     |7    |1.0        |
+|T03:S:0007|T03      |database-07        |high       |6    |0.729      |
+|T04:S:0001|T04      |wiki               |public     |7    |0.976      |
++----------+---------+-------------------+-----------+-----+-----------+
+
+
++----------------------------+------+--------+--------------+---------+------+
+|rule                        |alerts|expected|true_positives|precision|recall|
++----------------------------+------+--------+--------------+---------+------+
+|R1_role_accumulation        |2     |2       |2             |1.0      |1.0   |
+|R2_access_concentration     |2     |1       |1             |0.5      |1.0   |
+|R3_cross_tenant             |2     |2       |2             |1.0      |1.0   |
+|R4_access_without_permission|1     |1       |1             |1.0      |1.0   |
+|R5_isolated_vertex          |16    |2       |2             |0.12     |1.0   |
+|R2_naif                     |6     |1       |1             |0.17     |1.0   |
++----------------------------+------+--------+--------------+---------+------+
+
+anomalies injectées non détectées : aucune
+
+===== cellule 12
+[{'tenant_id': 'T01', 'step': 'degrees', 'ms': 518}, {'tenant_id': 'T02', 'step': 'degrees', 'ms': 462}, {'tenant_id': 'T03', 'step': 'degrees', 'ms': 435}, {'tenant_id': 'T04', 'step': 'degrees', 'ms': 616}]
+
+===== cellule 14
+sommets exportés dans la partition d'un autre tenant : 0
+
+{
+ "generated_at": "2026-11-28T22:01:13Z",
+ "tenants": [
+  {
+   "tenant_id": "T01",
+   "users": 150,
+   "roles": 8,
+   "resources": 30,
+   "has_role": 200,
+   "can_access": 40,
+   "accessed": 384,
+   "alerts": {
+    "medium": 1,
+    "high": 1,
+    "low": 7
+   }
+  },
+  {
+   "tenant_id": "T02",
+   "users": 100,
+   "roles": 8,
+   "resources": 24,
+   "has_role": 122,
+   "can_access": 46,
+   "accessed": 238,
+   "alerts": {
+    "high": 1,
+    "critical": 1,
+    "low": 6
+   }
+  },
+  {
+   "tenant_id": "T03",
+   "users": 70,
+   "roles": 8,
+   "resources": 18,
+   "has_role": 97,
+   "can_access": 47,
+   "accessed": 178,
+   "alerts": {
+    "medium": 1,
+    "high": 1,
+    "critical": 1,
+    "low": 1
+   }
+  },
+  {
+   "tenant_id": "T04",
+   "users": 41,
+   "roles": 8,
+   "resources": 13,
+   "has_role": 52,
+   "can_access": 37,
+   "accessed": 92,
+   "alerts": {
+    "low": 2
+   }
+  }
+ ]
+}
+
+===== cellule 16
+sommets 39 arêtes 69
+
+6619

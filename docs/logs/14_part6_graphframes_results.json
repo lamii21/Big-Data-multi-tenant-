@@ -1,0 +1,305 @@
+{
+  "checks": {
+    "sommets": 478,
+    "aretes": 1533,
+    "id_uniques": true,
+    "vid_uniques": true,
+    "aretes_pendantes": 0
+  },
+  "tenant_summary": [
+    {
+      "tenant_id": "T01",
+      "user": 150,
+      "role": 8,
+      "resource": 30,
+      "HAS_ROLE": 200,
+      "CAN_ACCESS": 40,
+      "ACCESSED": 384
+    },
+    {
+      "tenant_id": "T02",
+      "user": 100,
+      "role": 8,
+      "resource": 24,
+      "HAS_ROLE": 122,
+      "CAN_ACCESS": 46,
+      "ACCESSED": 238
+    },
+    {
+      "tenant_id": "T03",
+      "user": 70,
+      "role": 8,
+      "resource": 18,
+      "HAS_ROLE": 97,
+      "CAN_ACCESS": 47,
+      "ACCESSED": 178
+    },
+    {
+      "tenant_id": "T04",
+      "user": 41,
+      "role": 8,
+      "resource": 13,
+      "HAS_ROLE": 52,
+      "CAN_ACCESS": 37,
+      "ACCESSED": 92
+    }
+  ],
+  "cross_tenant_edges": [
+    {
+      "src": "T02:U:0015",
+      "src_type": "user",
+      "relationship": "HAS_ROLE",
+      "dst": "T04:R:admin",
+      "dst_type": "role",
+      "src_tenant": "T02",
+      "dst_tenant": "T04"
+    },
+    {
+      "src": "T03:R:ops",
+      "src_type": "role",
+      "relationship": "CAN_ACCESS",
+      "dst": "T01:S:0004",
+      "dst_type": "resource",
+      "src_tenant": "T03",
+      "dst_tenant": "T01"
+    }
+  ],
+  "bad_types": [],
+  "rule_evaluation": [
+    {
+      "rule": "R1_role_accumulation",
+      "alerts": 2,
+      "expected": 2,
+      "true_positives": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "rule": "R2_access_concentration",
+      "alerts": 2,
+      "expected": 1,
+      "true_positives": 1,
+      "precision": 0.5,
+      "recall": 1.0
+    },
+    {
+      "rule": "R3_cross_tenant",
+      "alerts": 2,
+      "expected": 2,
+      "true_positives": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "rule": "R4_access_without_permission",
+      "alerts": 1,
+      "expected": 1,
+      "true_positives": 1,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "alerts": 16,
+      "expected": 2,
+      "true_positives": 2,
+      "precision": 0.12,
+      "recall": 1.0
+    },
+    {
+      "rule": "R2_naif",
+      "alerts": 6,
+      "expected": 1,
+      "true_positives": 1,
+      "precision": 0.17,
+      "recall": 1.0
+    }
+  ],
+  "anomalies": [
+    {
+      "rule": "R1_role_accumulation",
+      "severity": "medium",
+      "tenant_id": "T01",
+      "subject": "T01:U:0007",
+      "reason": "7 rôles"
+    },
+    {
+      "rule": "R1_role_accumulation",
+      "severity": "medium",
+      "tenant_id": "T03",
+      "subject": "T03:U:0012",
+      "reason": "5 rôles"
+    },
+    {
+      "rule": "R2_access_concentration",
+      "severity": "high",
+      "tenant_id": "T02",
+      "subject": "T02:S:0005",
+      "reason": "8 rôles, 100 % des utilisateurs"
+    },
+    {
+      "rule": "R2_access_concentration",
+      "severity": "high",
+      "tenant_id": "T03",
+      "subject": "T03:S:0007",
+      "reason": "6 rôles, 72 % des utilisateurs"
+    },
+    {
+      "rule": "R3_cross_tenant",
+      "severity": "critical",
+      "tenant_id": "T02",
+      "subject": "T02:U:0015",
+      "reason": "HAS_ROLE T04:R:admin"
+    },
+    {
+      "rule": "R3_cross_tenant",
+      "severity": "critical",
+      "tenant_id": "T03",
+      "subject": "T03:R:ops",
+      "reason": "CAN_ACCESS T01:S:0004"
+    },
+    {
+      "rule": "R4_access_without_permission",
+      "severity": "high",
+      "tenant_id": "T01",
+      "subject": "T01:U:0042",
+      "reason": "57 accès à T01:S:0003"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0006",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0007",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0013",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0015",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0018",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0026",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T01",
+      "subject": "T01:S:0027",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T02",
+      "subject": "T02:S:0003",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T02",
+      "subject": "T02:S:0009",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T02",
+      "subject": "T02:S:0014",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T02",
+      "subject": "T02:S:0018",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T02",
+      "subject": "T02:S:0020",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T02",
+      "subject": "T02:S:0024",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T03",
+      "subject": "T03:S:0018",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T04",
+      "subject": "T04:S:9001",
+      "reason": "degré 0 (resource)"
+    },
+    {
+      "rule": "R5_isolated_vertex",
+      "severity": "low",
+      "tenant_id": "T04",
+      "subject": "T04:U:9001",
+      "reason": "degré 0 (user)"
+    }
+  ],
+  "graphframes_timings_ms": [
+    {
+      "tenant_id": "T01",
+      "step": "degrees",
+      "ms": 518
+    },
+    {
+      "tenant_id": "T02",
+      "step": "degrees",
+      "ms": 462
+    },
+    {
+      "tenant_id": "T03",
+      "step": "degrees",
+      "ms": 435
+    },
+    {
+      "tenant_id": "T04",
+      "step": "degrees",
+      "ms": 616
+    }
+  ],
+  "motif_seconds": 0.52,
+  "degrees_all_seconds": 0.62
+}
