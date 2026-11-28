@@ -1,0 +1,497 @@
+% =====================================================================
+%  Rapport final — Parties 1 à 6 (Jalon 2)
+%  Projet Écosystème Big Data 2 — EMSI 5e année — 2026-2027
+%  Compilation : pdflatex rapport_final.tex (deux passes)
+%  Figures : ../captures/ ; logos : images/
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\frenchsetup{AutoSpacePunctuation=false}
+\usepackage[a4paper,margin=1.7cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../captures/}{images/}}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{6pt}
+\setlength{\floatsep}{6pt}
+\setlength{\intextsep}{6pt}
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{10pt}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\titleformat*{\section}{\large\bfseries\color{primaryColor}}
+\titleformat*{\subsection}{\normalsize\bfseries}
+
+\newcommand{\depot}{\url{https://github.com/lamii21/Big-Data-multi-tenant-}}
+\definecolor{primaryColor}{RGB}{0,84,147}
+\newcommand{\logo}[2]{%
+  \IfFileExists{images/#1}{\includegraphics[height=#2]{images/#1}}%
+  {\fbox{\parbox[c][#2][c]{3.5cm}{\centering\small logo\\\texttt{images/#1}}}}}
+\newcommand{\mesure}{\textsuperscript{\textcolor{primaryColor}{[M]}}}
+\newcommand{\theorie}{\textsuperscript{\textcolor{black!55}{[T]}}}
+
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{codekw}{RGB}{0,92,197}
+\definecolor{codecm}{RGB}{106,115,125}
+\lstset{
+  basicstyle=\ttfamily\scriptsize, backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries, commentstyle=\color{codecm}\itshape,
+  frame=single, rulecolor=\color{black!15}, breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, aboveskip=3pt, belowskip=3pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {ç}{{\c c}}1
+           {ô}{{\^o}}1 {É}{{\'E}}1 {î}{{\^i}}1 {ù}{{\`u}}1 {→}{{$\rightarrow$}}2
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Écosystème Big Data 2 — Rapport final}
+\rhead{\small EMSI 5\textsuperscript{e} année}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ------------------------------------------------------------ page de garde
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\setlength{\parindent}{0pt}
+\begin{minipage}{0.45\textwidth}\raggedright\logo{emsi.png}{5cm}\end{minipage}\hfill
+\begin{minipage}{0.45\textwidth}\raggedleft\logo{honoris.png}{2.6cm}\end{minipage}
+
+\vspace{0.6cm}\rule{\textwidth}{0.8pt}\vspace{0.4cm}
+
+{\LARGE\textbf{Projet Écosystème Big Data 2}}
+
+\vspace{0.25cm}
+{\Large Rapport final : Parties 1 à 6}
+
+\vspace{0.1cm}
+{\large Jalon 2 (streaming, GraphX et GraphFrames) et synthèse du Jalon 1 (batch)}
+
+\vspace{0.1cm}
+{\large 5\textsuperscript{ème} année Ingénierie Informatique et Réseaux (5IIR)}
+
+\vspace{0.4cm}\rule{\textwidth}{0.8pt}
+
+\vspace{1.4cm}
+{\large Sous le thème}
+
+\vspace{0.35cm}
+{\huge\bfseries\color{primaryColor} Plateforme Big Data pour un SaaS multi-tenant}
+
+\vspace{0.4cm}
+{\Large\bfseries Analyse des activités en temps réel avec Apache Spark, Kafka,
+GraphX et GraphFrames}
+
+\vspace{1.4cm}
+\begin{minipage}[t]{0.45\textwidth}\raggedright
+\textbf{\large Réalisé par :}
+
+\vspace{0.25cm}
+{\large EL JABRI \textsc{Lamiae}}
+
+\vspace{0.1cm}
+{\large TEMMAR \textsc{Inass}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}\raggedleft
+\textbf{\large Encadrant :}
+
+\vspace{0.25cm}
+{\large M. \textsc{HAMAL Oussama}}
+\end{minipage}
+
+\vfill
+{\small
+\begin{tabular}{rl}
+\textbf{Dépôt Git :} & \depot \\
+\textbf{Pile technique :} & Spark 3.5.9 (Scala 2.12, Java 17), Kafka 3.9.1 (KRaft), MinIO, Delta Lake 3.3.2, GraphFrames 0.8.3 \\
+\end{tabular}}
+
+\vspace{0.5cm}\rule{\textwidth}{0.8pt}\vspace{0.25cm}
+
+{\large\textbf{Année Universitaire 2026 -- 2027}}
+
+\vspace{0.15cm}
+{\small École Marocaine des Sciences de l'Ingénieur (EMSI)}
+\end{titlepage}
+
+% ------------------------------------------------------------ introduction
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize
+\textbf{Architecture.} \texttt{producer.py} $\rightarrow$ Kafka (topic \texttt{orders}, 3 partitions)
+$\rightarrow$ Spark 3.5.9 standalone (1 master, 2 workers de 4 cœurs) $\rightarrow$ MinIO
+\texttt{s3a://lake} (Bronze, Silver, Gold, checkpoints) ; le tout dans un \texttt{docker-compose.yml}.
+\textbf{Conventions.} \mesure{} = valeur produite par nos exécutions (journaux dans
+\texttt{docs/logs/}) ; \theorie{} = fonctionnement général de Spark.
+\textbf{Données.} \texttt{producer.py} et \texttt{restaurants.json} ne nous ayant pas été transmis,
+nous les avons \textbf{reconstitués} d'après le sujet (200 restaurants, $\approx$5\,\% de retards de 1 à
+15 min, $\approx$2\,\% de doublons) ; le graphe de la Partie 6 est \textbf{généré} par
+\texttt{data/graph/generate\_graph.py}. Rien n'est présenté comme un fichier original.
+Le rapport détaillé des Parties 1 à 3 (\texttt{rapport\_jalon1.pdf}) reste disponible dans le dépôt.}}
+
+\section{Partie 1 — Cluster et positionnement de Spark}
+\begin{minipage}[t]{0.52\linewidth}\vspace{0pt}
+La SparkSession connectée à \texttt{spark://spark-master:7077} affiche \mesure{} : Spark 3.5.9,
+\texttt{defaultParallelism}~=~8, 4 executors de 2 cœurs (deux par worker).
+\begin{itemize}
+\item \textbf{Driver} : le processus Python du notebook ou du job (conteneur \texttt{jupyter}, mode
+  client). Il construit le DAG, le découpe en stages et en tâches, et collecte les résultats.
+\item \textbf{SparkContext} : point d'entrée créé par le driver ; il négocie les ressources auprès du
+  Cluster Manager et crée les RDD.
+\item \textbf{Cluster Manager} : le Spark Master \emph{standalone}, qui lance les executors sur les
+  workers (\texttt{spark.cores.max}~=~4 par application, ce qui laisse tourner deux applications à la fois).
+\item \textbf{Executors} : JVM qui exécutent une tâche par partition, gardent le cache et écrivent
+  les fichiers de shuffle.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,trim=0 520 0 0,clip]{01_spark_master_2_workers.png}
+\captionof{figure}{Spark Master UI : 2 workers \texttt{ALIVE}, 8 cœurs.}
+\end{minipage}
+
+\textbf{Deux limites de MapReduce corrigées par Spark.} (1) MapReduce écrit sur disque (HDFS) entre
+chaque étape ; Spark garde les intermédiaires en mémoire : en Partie 2, relire les commandes
+dédoublonnées depuis le cache prend 0,43\,s contre 3,18\,s pour le premier calcul \mesure{}.
+(2) MapReduce ne fait que du batch map/reduce ; ce projet exige du flux continu (Kafka), des jointures,
+du SQL, des fenêtres temporelles et des graphes, que Spark couvre avec un seul moteur.
+
+\section{Partie 2 — SparkCore et RDD}
+\begin{minipage}[t]{0.56\linewidth}\vspace{0pt}
+150\,281 événements (50\,000 commandes) sont lus avec \texttt{sc.textFile} puis \texttt{json.loads},
+filtrés sur \texttt{DELIVERED} et dédoublonnés par \texttt{reduceByKey} sur \texttt{order\_id}
+(949 doublons écartés) : \textbf{46\,028 commandes, CA total 8\,799\,645,53 MAD} \mesure{}.
+CA par ville avec \texttt{map}\,+\,\texttt{reduceByKey}, panier moyen en un seul passage avec
+\texttt{aggregateByKey}, top~5 avec \texttt{takeOrdered} (R-157 Agadir, 1\,863 commandes).
+
+\textbf{Lineage et DAG.} Les transformations (\texttt{map}, \texttt{filter}, \texttt{reduceByKey},
+\texttt{aggregateByKey}, \texttt{cache}) sont \emph{lazy} : elles enrichissent le lineage
+(\texttt{toDebugString}) ; les actions (\texttt{count}, \texttt{collect}, \texttt{takeOrdered})
+déclenchent un job. Le job « CA par ville » compte \textbf{3 stages}, dont le premier est
+\emph{skipped} car ses fichiers de shuffle existent déjà \mesure{}.
+
+\theorie{} \textbf{Shuffle.} \texttt{reduceByKey} regroupe toutes les valeurs d'une clé dans une même
+partition : chaque tâche pré-agrège localement (\emph{combiner}), partitionne par hachage et écrit
+sur disque ; le stage suivant lit ces blocs par le réseau. Seuls 3,8\,Kio traversent le réseau au
+lieu de 46\,028 montants. \textbf{Tolérance aux pannes} : un RDD n'est pas répliqué ; si un executor
+disparaît, Spark recalcule seulement les partitions perdues en rejouant le lineage depuis la source.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.41\linewidth}\vspace{0pt}\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Ville & CA (MAD) & Cmd. & Panier \\
+\midrule
+Casablanca & 2\,441\,036,72 & 12\,592 & 193,86 \\
+Marrakech  & 1\,252\,086,80 & 6\,399  & 195,67 \\
+Agadir     & 1\,066\,986,41 & 5\,407  & 197,33 \\
+Rabat      & 1\,003\,432,78 & 5\,498  & 182,51 \\
+Tanger     &   953\,252,19 & 4\,893  & 194,82 \\
+Fes        &   872\,019,55 & 4\,599  & 189,61 \\
+Oujda      &   833\,093,75 & 4\,594  & 181,34 \\
+Meknes     &   377\,737,33 & 2\,046  & 184,62 \\
+\bottomrule
+\end{tabular}
+\captionof{table}{CA et panier moyen par ville \mesure{}.}
+\vspace{2pt}
+\includegraphics[width=0.78\linewidth,trim=0 745 1430 430,clip]{03_p2_dag_ca_par_ville_job6.png}
+\captionof{figure}{DAG du job « CA par ville ».}
+\end{minipage}
+
+\section{Partie 3 — Spark SQL et DataFrames}
+Lecture avec \texttt{StructType} (aucun job lancé, \texttt{event\_time} typé \texttt{timestamp},
+contre une lecture complète et un \texttt{string} avec l'inférence). L'API DataFrame et
+\texttt{spark.sql} sur une vue temporaire redonnent exactement les chiffres des RDD. La jointure avec
+\texttt{restaurants} donne le CA par catégorie et par ville (pizza 2,36\,M MAD, marocain 2,33\,M).
+
+\begin{minipage}[t]{0.60\linewidth}\vspace{0pt}
+\textbf{\texttt{explain(True)} commenté.} Le \emph{plan logique} reprend le code (filtre,
+dédoublonnage, jointure, agrégat, toutes les colonnes). Le \emph{plan optimisé par Catalyst} applique
+le \emph{column pruning} (4 colonnes sur 10), le \emph{predicate pushdown}
+(\texttt{PushedFilters: [EqualTo(status,DELIVERED)]}) et ajoute \texttt{isnotnull} sur la clé.
+Le \emph{plan physique} choisit un \textbf{BroadcastHashJoin} : le référentiel (200 lignes,
+28,9\,Kio) est sous \texttt{autoBroadcastJoinThreshold} (10\,Mio) et copié sur chaque executor, ce
+qui évite de shuffler les commandes ; un \texttt{SortMergeJoin} forcé ajoute un \texttt{Exchange} et
+un tri (0,49\,s contre 0,45\,s) \mesure{}.
+
+\textbf{UDF.} \texttt{distance\_band} en UDF Python : 0,346\,s ; en \texttt{when/otherwise} :
+0,134\,s, soit 2,6 fois plus rapide \mesure{}. \theorie{} L'UDF est opaque pour Catalyst et chaque ligne
+fait l'aller-retour JVM–Python (\texttt{BatchEvalPython}) ; l'expression native reste dans la JVM et
+est compilée par Tungsten (\emph{whole-stage codegen}).
+\textbf{Silver} : Parquet partitionné par \texttt{city}, 4,3\,Mio contre 32\,Mio de JSON brut.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}\vspace{0pt}\centering
+\includegraphics[height=5.6cm]{08b_p3_sql_bhj_zoom.png}
+\captionof{figure}{Onglet SQL : \texttt{BroadcastExchange} puis \texttt{BroadcastHashJoin}.}
+\end{minipage}
+
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr@{\hspace{0.6cm}}lccc}
+\toprule
+Variante & Médiane & Tâches & Temps exec. & Gain & & RDD & DataFrame & Dataset \\
+\midrule
+RDD (PySpark)      & 0,847\,s & 24 & 5,04\,s & 1,0$\times$ & Typage & exécution & analyse & compilation \\
+DataFrame (AQE)    & 0,369\,s & 10 & 0,93\,s & 2,3$\times$ & Catalyst & non & oui & oui \\
+SQL                & 0,357\,s & 10 & 0,99\,s & 2,4$\times$ & Tungsten & non & oui & oui (encodeurs) \\
+DataFrame en cache & 0,224\,s &  — &   —     & 2,8$\times$ & Python & oui & oui & non (Scala/Java) \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark sur la même requête (même lecture de 34,4\,Mo) \mesure{} et comparaison des API.
+Le DataFrame consomme 5,4 fois moins de temps executor : le gain vient du coût par ligne
+(Catalyst, codegen, format binaire), pas d'une lecture plus légère.}
+\end{table}
+
+\section{Partie 4 — Structured Streaming depuis Kafka}
+\theorie{} \textbf{Modèle.} Le topic Kafka est vu comme une \textbf{table infinie} à laquelle chaque
+message ajoute une ligne. On écrit une requête comme en batch (\emph{source} \texttt{readStream}
+$\rightarrow$ \emph{transformations} $\rightarrow$ \emph{sink} \texttt{writeStream}) et Spark
+l'exécute de façon incrémentale. En \textbf{micro-batch} (\texttt{trigger(processingTime="10
+seconds")}), chaque déclenchement lit la plage d'offsets arrivée depuis le précédent et l'exécute
+comme un petit job : latence de l'ordre de la seconde, toutes les opérations disponibles, garanties
+exactly-once. Le \textbf{traitement continu} (\texttt{trigger(continuous="1 second")}) lance des tâches
+de longue durée qui traitent chaque ligne dès son arrivée (latence de quelques ms), mais il ne
+supporte que les projections et filtres (pas d'agrégation) et n'offre que l'at-least-once.
+\textbf{Modes de sortie} : \texttt{append} n'émet que les nouvelles lignes définitives ;
+\texttt{update} réémet les lignes de résultat modifiées par le micro-batch ; \texttt{complete}
+réémet toute la table de résultat (agrégats seulement, état non borné sans watermark).
+
+\textbf{Mise en œuvre} (\texttt{jobs/streaming/part4\_streaming.py}). Le producteur publie 20
+événements/s. Cinq requêtes tournent dans une même application : flux décodé par
+\texttt{from\_json} et le schéma de la Partie 3 vers la console (\texttt{append}) ; messages bruts vers
+\texttt{lake/bronze/orders\_raw/} en JSON avec un checkpoint dédié ; comptage par ville et statut
+(\texttt{complete}) ; fenêtres de 5 min avec \texttt{withWatermark("event\_time", "10 minutes")}
+(\texttt{update}) ; une sonde \texttt{foreachBatch} qui journalise les retardataires.
+\mesure{} En 8 min : 50 micro-batches par requête console, débit d'entrée médian 19,7 lignes/s,
+durée médiane d'un micro-batch 0,35\,s (console brute) à 2,1\,s (agrégats avec état). La couche Bronze
+contient exactement les 9\,177 messages lus par sa requête (49 fichiers JSON).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.80\linewidth]{12a_p4_console_append.png}
+\caption{Sink console : deux micro-batches successifs de la requête \texttt{p4\_console\_raw} (\texttt{append}).}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.80\linewidth]{12c_p4_watermark.png}
+\caption{Requête avec watermark : progression lue par le \texttt{StreamingQueryListener} (l'événement
+injecté est écarté au batch 7) et sortie console en \texttt{update}.}
+\end{figure}
+
+\textbf{Événement en retard de 15 minutes} \mesure{}. Le watermark vaut
+$\max(\texttt{event\_time}) - 10$\,min, calculé à la fin d'un micro-batch et appliqué au suivant. Nous
+avons publié à 21:50:15 un événement \texttt{ORD-LATE-0001} daté de 21:35:15 (partition 0, offset
+1710). Il est lu au micro-batch 7, dont le watermark est 21:40:10 : son \texttt{event\_time} est
+antérieur, donc Spark l'écarte de l'agrégat (\texttt{numRowsDroppedByWatermark}~=~1) et la fenêtre
+21:35–21:40, déjà considérée comme close, n'est ni recréée ni modifiée. À l'inverse,
+\texttt{ORD-1003318} arrivé avec 7 min de retard (daté 21:49:47, watermark 21:46:39) est accepté et compté dans
+sa fenêtre 21:45–21:50, qui reste ouverte et continue d'être réémise en mode \texttt{update} (789 puis
+792 événements aux batches 7 et 8). L'événement écarté reste présent dans Bronze :
+le watermark ne concerne que les opérateurs avec état. (Le producteur ne retarde un message que de
+1 à 15 min : en 8 min d'exécution, aucun retard naturel ne dépassait 10 min, d'où l'événement injecté
+par \texttt{scripts/send\_late\_event.py}.)
+
+\section{Partie 5 — Pipeline de production Spark–Kafka}
+\textbf{Chaîne} (\texttt{jobs/streaming/part5\_pipeline.py}). Quatre requêtes, chacune avec sa source
+Kafka et son checkpoint :
+\begin{lstlisting}[language=Python]
+clean = (parse_orders(read_orders(spark)).withWatermark("event_time", "20 minutes")
+         .dropDuplicatesWithinWatermark(["order_id", "status"]))           # 5.1
+silver = (clean.join(F.broadcast(restaurants), "restaurant_id", "left")   # 5.2 jointure stream-static
+          .withColumn("distance_band", distance_band(F.col("distance_km"))).withColumn("date", F.to_date("event_time")))
+silver.writeStream.format("parquet").partitionBy("city", "date")          # 5.3 lake/silver/orders_clean/
+tumbling = clean.groupBy(F.window("event_time", "10 minutes"), "city")    # 5.4 commandes, CA -> Delta (MERGE)
+sliding  = clean.groupBy(F.window("event_time", "10 minutes", "5 minutes"), "city")   # taux d'annulation
+sessions = clean.groupBy(F.session_window("event_time", "5 minutes"), "courier_id", "city")  # -> Delta (append)
+\end{lstlisting}
+Le watermark vaut 20 min car le producteur retarde un message d'au plus 15 min : aucun événement
+n'est écarté comme trop tardif (\texttt{numRowsDroppedByWatermark}~=~0 sur les 4 requêtes \mesure{}).
+\texttt{dropDuplicatesWithinWatermark} (Spark 3.5) dédoublonne sur \texttt{(order\_id, status)} seuls et
+purge l'état au fil du watermark ; un \texttt{dropDuplicates} sur ces deux colonnes garderait un état
+non borné. La KPI tumbling est écrite par \texttt{foreachBatch} avec un \texttt{MERGE} Delta sur
+\texttt{(window\_start, city)} : en mode \texttt{update}, chaque micro-batch réémet la valeur complète des
+fenêtres modifiées, donc rejouer un batch réécrit les mêmes valeurs. Les sessions utilisent le sink
+Delta natif en \texttt{append}.
+
+\textbf{Résultats} \mesure{} (2 exécutions, 38 min de flux). Fenêtres complètes de 10 min : environ
+3\,900 commandes créées et 690\,000 MAD livrés (22:00–22:10 : 3\,911 commandes, 704\,975 MAD) ; les
+fenêtres de début et de fin sont partielles (démarrage en \texttt{latest}, arrêt du producteur). Taux
+d'annulation glissant de 7,5 à 9,7\,\% à Casablanca, cohérent avec les 8\,\% du générateur. 108
+sessions closes pour 102 livreurs (durée active moyenne 4,4 min, maximum 12,2 min). Durée médiane d'un
+micro-batch : 1,7\,s pour Silver, 4,1\,s pour les KPI (le \texttt{MERGE} sur MinIO domine).
+\textbf{Gold} : \texttt{DESCRIBE HISTORY} liste 69 versions (un \texttt{WRITE} puis un \texttt{MERGE} par
+micro-batch) ; le time travel (\texttt{versionAsOf=1}) relit 8 lignes contre 47 aujourd'hui ; la table
+recalculée en batch depuis Silver est identique à la table Delta (0 écart).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\linewidth]{13d_p5_describe_history.png}
+\caption{\texttt{DESCRIBE HISTORY} de la table Delta Gold, time travel et comparaison avec Silver.}
+\end{figure}
+
+\textbf{Offsets, consumer groups et reprise} \mesure{}. Le run 1 est arrêté à 22:08:41 ; le dernier
+fichier \nolinkurl{checkpoints/p5_silver/offsets/21} contient les offsets 8887, 9343 et 8903 (partitions 0, 1 et 2) et
+Silver compte 11\,623 lignes. Le producteur continue 2 min, puis la même commande est relancée : le
+micro-batch 22 part exactement de ces offsets et rattrape 2\,850 messages en une fois. Après le run 2,
+nous relisons Kafka \emph{en batch} sur la plage complète du checkpoint (offsets initiaux
+$\rightarrow$ dernier commit) : 41\,546 messages, dont 795 doublons, soit 40\,751 couples
+\texttt{(order\_id, status)} distincts ; Silver contient \textbf{40\,751 lignes, 0 manquante, 0 en trop,
+0 doublon}. La source Kafka de Spark n'utilise pas les offsets de groupe : elle assigne elle-même les
+partitions (\texttt{assign}) et garde sa position dans le checkpoint, donc aucun groupe
+\texttt{spark-kafka-source-*} n'apparaît dans \texttt{kafka-consumer-groups.sh --list}. Pour la
+supervision, un \texttt{StreamingQueryListener} recopie l'offset de fin de chaque micro-batch dans un
+groupe \texttt{sbd-<requête>} : \texttt{--describe} montre alors les mêmes offsets que le checkpoint
+(8887/9343/8903 à l'arrêt) et un lag nul une fois le flux vidé.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\linewidth]{13e_p5_restart_proof.png}
+\caption{Arrêt, reprise au bon offset et contrôle sans perte ni doublon.}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.82\linewidth]{13f_p5_consumer_groups.png}
+\caption{\texttt{kafka-consumer-groups.sh} pendant le run 2 et après l'arrêt du producteur.}
+\end{figure}
+
+\theorie{} \textbf{Exactly-once de bout en bout} = trois conditions. (1) Une \textbf{source
+rejouable} : Kafka conserve les messages (rétention de 168\,h) et permet de relire une plage d'offsets.
+(2) Un \textbf{checkpoint} : avant chaque micro-batch, Spark écrit la plage d'offsets dans
+\texttt{offsets/N} (journal d'écriture anticipée) et, après le succès du sink, \texttt{commits/N} ;
+l'état des agrégats et du dédoublonnage y est aussi sauvegardé. Après une panne, le batch non commité
+est rejoué avec exactement la même plage. (3) Un \textbf{sink idempotent ou transactionnel} : le
+sink fichier ne rend visibles que les fichiers listés dans \texttt{\_spark\_metadata/N} ; le sink Delta
+enregistre l'identifiant du batch dans sa transaction et ignore un batch déjà écrit ; notre
+\texttt{MERGE} réécrit des valeurs absolues. Le \textbf{sink console} n'a ni transaction ni identifiant
+de batch : un batch rejoué est réaffiché et une sortie interrompue ne peut être annulée, d'où au mieux
+de l'at-least-once. \textbf{Limites} : 2\,273 petits fichiers Parquet en Silver (un par partition et par
+micro-batch, à compacter) et un état de dédoublonnage gardé environ deux fois la durée du watermark.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{17_mc_ls_lake.png}
+\caption{\texttt{mc ls --recursive local/lake/} (extrait de 5\,882 objets) : Bronze, Silver
+(partitions \texttt{city}/\texttt{date}), Gold (journaux Delta, exports de graphe par tenant) et
+checkpoints.}
+\end{figure}
+
+\section{Partie 6 — Graphe utilisateurs–rôles–ressources (GraphX et GraphFrames)}
+\textbf{Données et modèle.} Le flux \texttt{orders} ne contient pas de relations d'accès ; nous
+générons donc un graphe multi-tenant déterministe (\texttt{generate\_graph.py}, graine 2026) : 4
+tenants, 478 sommets, 1\,533 arêtes \mesure{}. Identifiants stables préfixés par le tenant
+(\texttt{T01:U:0007}, \texttt{T01:R:admin}, \texttt{T01:S:0003}), ce qui exclut toute collision entre
+clients. Pour GraphX, chaque sommet reçoit un \texttt{VertexId} Long unique
+(n° de tenant $\times 10^6$ + rang dans le tenant). Huit anomalies sont \textbf{injectées} et listées
+(vérité terrain) pour évaluer les règles d'alerte.
+
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{2.1cm}p{7.6cm}p{6.8cm}}
+\toprule
+Élément & Colonnes & Contenu \mesure{} \\
+\midrule
+Sommets & \texttt{id, vid, tenant\_id, type, name, department, kind, sensitivity} & user 361, role 32, resource 85 \\
+\texttt{HAS\_ROLE} & \texttt{src} (user) $\rightarrow$ \texttt{dst} (role), \texttt{weight, src\_tenant, dst\_tenant} & 471 \\
+\texttt{CAN\_ACCESS} & \texttt{src} (role) $\rightarrow$ \texttt{dst} (resource) & 170 \\
+\texttt{ACCESSED} & \texttt{src} (user) $\rightarrow$ \texttt{dst} (resource), \texttt{weight} = nombre d'accès & 892 \\
+\bottomrule
+\end{tabular}
+\caption{Schéma sommets/arêtes (Parquet \texttt{lake/silver/graph/}).}
+\end{table}
+
+\textbf{GraphFrames} (\texttt{06\_graphframes.ipynb}, PySpark). \texttt{GraphFrame(v, e)} sur les colonnes
+\texttt{id}, \texttt{src}, \texttt{dst}. Contrôles \mesure{} : identifiants et \texttt{vid} uniques, aucune
+arête pendante, aucune relation mal typée ; volumes par tenant (T01 : 150 utilisateurs, 8 rôles, 30
+ressources) ; \textbf{2 arêtes inter-tenant} sur 1\,533 : \texttt{T02:U:0015 HAS\_ROLE T04:R:admin} et
+\texttt{T03:R:ops CAN\_ACCESS T01:S:0004}. Le motif \texttt{find("(u)-[e1]->(r); (r)-[e2]->(s)")}
+filtré sur \texttt{HAS\_ROLE} puis \texttt{CAN\_ACCESS} donne 2\,217 chaînes (0,52\,s), dont 10
+traversent une frontière de tenant ; le motif négatif « \texttt{ACCESSED} sans chemin de
+permission » isole \texttt{T01:U:0042} (57 accès à une ressource sensible). Les degrés
+(\texttt{inDegrees}, \texttt{outDegrees}) font ressortir les utilisateurs aux nombreux rôles et les
+ressources très accessibles.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\linewidth]{16a_p6_graphframes_isolation.png}
+\caption{GraphFrames : volumes par tenant, typage des relations et contrôle inter-tenant.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.66\linewidth]{16c_p6_anomaly_rules.png}
+\caption{Alertes et pertinence des règles face aux anomalies injectées.}
+\end{figure}
+
+\textbf{Règles d'anomalie à seuils explicites.} R1 cumul de rôles ($\geq 4$, un profil normal en a
+au plus 3) ; R2 ressource \emph{non publique} autorisée à $\geq 6$ rôles sur 8 ; R3 toute arête
+inter-tenant (critique) ; R4 accès observé sans permission ; R5 sommet de degré 0. \mesure{} Les 8
+anomalies injectées sont toutes retrouvées (rappel 1,0). R1, R3 et R4 ont une précision de 1,0. R2 lève
+aussi \texttt{T03:S:0007} (6 rôles, 72\,\% des utilisateurs), cas limite légitime selon le
+générateur ; sans exclure les ressources publiques (R2-naïf), les quatre \texttt{wiki} déclenchent :
+précision 0,17. R5 signale 14 ressources jamais autorisées en plus des 2 cas injectés (précision
+0,12) : ce sont de vraies ressources dormantes, utiles en revue d'accès, mais de faible priorité.
+Ces chiffres montrent qu'une règle purement structurelle doit être croisée avec un attribut métier
+(sensibilité) pour rester exploitable. L'\textbf{isolation des données} est vérifiée à part : les
+exports sont partitionnés par \texttt{tenant\_id} et aucun sommet ne se trouve dans la partition
+d'un autre tenant.
+
+\textbf{GraphX} (Scala, \texttt{GraphAnalysis.scala}). Le JAR compilé par sbt (Scala 2.12.18,
+dépendances Spark 3.5.9 \texttt{provided}) est lancé par \texttt{spark-submit --class GraphAnalysis}.
+Il relit les Parquet, construit un \texttt{Graph(verticesRDD, edgesRDD)} par tenant avec les seules
+arêtes internes, puis calcule \texttt{degrees}, \texttt{connectedComponents} et
+\texttt{pageRank(0.0001)}. \mesure{} T02 : 132 sommets, 405 arêtes, 7 composantes (126 + 6 ressources
+isolées) ; en tête du PageRank, le \texttt{wiki} public puis \texttt{customer-records-db}, la ressource
+ouverte aux 8 rôles. Dans T01, \texttt{T01:S:0004} devient isolée : sa seule arête vient de T03, et
+une arête inter-tenant n'appartient à aucun sous-graphe.
+
+\begin{figure}[htbp]\centering
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{16d_p6_graphx_result.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\linewidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{16e_p6_degrees_compare.png}
+\end{minipage}
+\caption{GraphX : résultat pour T02 (à gauche) ; comparaison des degrés et des temps GraphX /
+GraphFrames (à droite).}
+\end{figure}
+
+\textbf{Comparaison.} Sur les mêmes sous-graphes internes, les degrés GraphX et GraphFrames sont
+\textbf{identiques pour les 478 sommets} (in, out et total) \mesure{}. Les deux omettent les sommets de
+degré 0, qu'il faut rajouter par jointure externe. Temps : degrés GraphX 49 à 198\,ms une fois le
+graphe construit (construction 112 à 1\,990\,ms, la première incluant le démarrage) ; degrés
+GraphFrames 435 à 616\,ms, construction comprise ; à cette échelle, le coût fixe de planification
+domine. \emph{API} : GraphX est typé (Scala, RDD) et offre Pregel, PageRank et composantes connexes ;
+GraphFrames s'intègre aux DataFrames (Catalyst, SQL, Python) et ajoute la recherche de motifs.
+\textbf{Interprétation} : un PageRank ou un degré élevé décrit une \emph{structure} (le \texttt{wiki} et
+le rôle \texttt{viewer} sont centraux par construction) ; ce n'est pas une preuve d'accès frauduleux.
+\textbf{Restitution} : indicateurs, motifs et alertes en Parquet sous
+\texttt{lake/gold/graph\_analysis/<table>/tenant\_id=.../}, plus un JSON de métriques par tenant
+pour le tableau de bord. \textbf{Limites} : graphe synthétique de petite taille, seuils calibrés sur
+un générateur connu ; à valider sur des journaux réels.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.72\linewidth]{15_p6_subgraph_T02.png}
+\caption{Sous-graphe de T02 (rôles, utilisateurs, ressource sensible) ; anomalies en rouge.}
+\end{figure}
+
+\section*{Conclusion et reproductibilité}
+La plateforme couvre la chaîne demandée : collecte Kafka, traitement batch (RDD puis DataFrames,
+2,3 à 2,8 fois plus rapides), streaming avec watermark et fenêtres, lac Bronze/Silver/Gold avec
+reprise exactly-once vérifiée par comptage, et analyse de graphes qui isole les deux liens
+inter-tenant et retrouve les huit anomalies injectées. Tout se relance depuis le \texttt{README.md}
+du dépôt (versions, commandes, ordre d'exécution) ; les journaux et métriques de chaque expérience
+sont dans \texttt{docs/logs/} et les captures dans \texttt{docs/captures/}. Le tableau de bord Next.js
+n'a pas été réalisé ; les métriques qu'il afficherait sont exportées en Parquet et en JSON.
+
+\end{document}

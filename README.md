@@ -7,10 +7,11 @@ de données MinIO organisé en couches Bronze, Silver et Gold.
 | Jalon | Contenu | État |
 |---|---|---|
 | Jalon 1 | Partie 1 (cluster), Partie 2 (RDD), Partie 3 (Spark SQL et DataFrames) | ✅ livré |
-| Jalon 2 | Partie 4 (Structured Streaming), Partie 5 (pipeline Spark–Kafka et Delta), Partie 6 (GraphX et GraphFrames) | en cours |
+| Jalon 2 | Partie 4 (Structured Streaming), Partie 5 (pipeline Spark–Kafka et Delta), Partie 6 (GraphX et GraphFrames) | ✅ livré |
 
-Le rapport du Jalon 1 se trouve dans [`docs/rapport/rapport_jalon1.pdf`](docs/rapport/rapport_jalon1.pdf),
-avec sa source LaTeX à côté.
+Rapports (PDF et source LaTeX dans [`docs/rapport/`](docs/rapport/)) :
+- [`rapport_final.pdf`](docs/rapport/rapport_final.pdf) : les six parties (rendu du Jalon 2) ;
+- [`rapport_jalon1.pdf`](docs/rapport/rapport_jalon1.pdf) : version détaillée des Parties 1 à 3.
 
 ## Architecture
 
@@ -120,6 +121,63 @@ docker compose exec -w /workspace/notebooks jupyter \
 
 Le notebook 03 attend la Partie 2 : il compare ses résultats à ceux de la Partie 2, stockés dans `docs/logs/09_part2_results.json`.
 
+## Jalon 2 : streaming (Parties 4 et 5)
+
+Les jobs de streaming sont des scripts PySpark lancés dans le conteneur Jupyter (driver en mode
+client). Chaque requête qui écrit dans le lac a son propre checkpoint sous `s3a://lake/checkpoints/`.
+
+```bash
+# 1. Producteur : 20 événements/s ; --time-scale 10 accélère le cycle de vie des commandes
+#    (préparation, livraison, sessions de livreurs) mais PAS les retards (1 à 15 min réels)
+docker compose exec -d jupyter sh -c 'python3 data/producer.py --mode kafka --rate 20 --time-scale 10 > docs/logs/12_producer_kafka.log 2>&1'
+
+# 2. Partie 4 : 5 requêtes (console append, Bronze JSON, complete ville/statut, watermark 10 min)
+docker compose exec jupyter python3 jobs/streaming/part4_streaming.py --duration 480
+docker compose exec jupyter python3 scripts/send_late_event.py --minutes 15   # pendant l'exécution
+
+# 3. Partie 5 : Silver Parquet + Gold Delta ; arrêt, 2 min d'attente, reprise sur checkpoint
+docker compose exec jupyter python3 jobs/streaming/part5_pipeline.py --duration 600 --run 1
+docker compose exec jupyter python3 jobs/streaming/part5_verify.py --stage after_run1
+docker exec sbd-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group sbd-p5_silver
+docker compose exec jupyter python3 jobs/streaming/part5_pipeline.py --duration 1500 --run 2
+docker compose exec jupyter pkill -INT -f data/producer.py    # avant la fin du run 2, pour vider le flux
+docker compose exec jupyter python3 jobs/streaming/part5_verify.py --stage final
+```
+
+| Script | Contenu |
+|---|---|
+| [`part4_streaming.py`](jobs/streaming/part4_streaming.py) | `readStream` Kafka, `from_json`, sinks console (append, complete, update), Bronze JSON, watermark 10 min, sonde des retardataires |
+| [`part5_pipeline.py`](jobs/streaming/part5_pipeline.py) | `dropDuplicatesWithinWatermark`, jointure stream-static, Silver partitionné `city/date`, fenêtres tumbling, sliding et session, Gold Delta (`MERGE` et sink natif) |
+| [`part5_verify.py`](jobs/streaming/part5_verify.py) | relecture batch de Kafka sur la plage d'offsets du checkpoint, contrôle sans perte ni doublon, `DESCRIBE HISTORY`, time travel |
+| [`src/common/streaming.py`](src/common/streaming.py) | lecture Kafka, `StreamingQueryListener` (métriques par micro-batch, publication des offsets dans les groupes `sbd-*`) |
+
+## Jalon 2 : graphes (Partie 6)
+
+```bash
+python3 data/graph/generate_graph.py                       # -> data/generated/graph/ (déterministe, --seed 2026)
+docker compose exec -w /workspace/notebooks jupyter jupyter nbconvert --to notebook --execute --inplace 06_graphframes.ipynb
+docker compose --profile tools run --rm sbt sbt -batch package   # compile le code GraphX (Scala 2.12)
+docker compose exec jupyter /opt/spark/bin/spark-submit --class GraphAnalysis \
+    graph/graphx-scala/target/scala-2.12/graphx-analysis_2.12-1.0.0.jar
+docker compose exec -w /workspace/notebooks jupyter jupyter nbconvert --to notebook --execute --inplace 06b_graphx_vs_graphframes.ipynb
+```
+
+- **GraphFrames** : `graphframes-0.8.3-spark3.5-s_2.12`, intégré à l'image (JAR dans `$SPARK_HOME/jars`,
+  module Python extrait du JAR), donc pas de `--packages` au lancement.
+- **GraphX** : projet sbt dans [`graph/graphx-scala/`](graph/graphx-scala/), Scala 2.12.18,
+  dépendances Spark 3.5.9 en `provided`.
+
+| Élément | Contenu |
+|---|---|
+| [`data/graph/generate_graph.py`](data/graph/generate_graph.py) | 4 tenants, sommets `user`/`role`/`resource`, arêtes `HAS_ROLE`/`CAN_ACCESS`/`ACCESSED`, identifiants `T01:U:0007`, anomalies injectées et listées |
+| [`06_graphframes.ipynb`](notebooks/06_graphframes.ipynb) | `VertexId` Long, export Parquet, contrôle inter-tenant, motifs `find()`, degrés, règles d'anomalie et leur précision, exports par tenant, visualisation |
+| [`GraphAnalysis.scala`](graph/graphx-scala/src/main/scala/GraphAnalysis.scala) | `Graph(verticesRDD, edgesRDD)` par tenant : `degrees`, `connectedComponents`, `pageRank` |
+| [`06b_graphx_vs_graphframes.ipynb`](notebooks/06b_graphx_vs_graphframes.ipynb) | rapprochement des degrés sommet par sommet et des temps |
+
+Sorties : `s3a://lake/silver/graph/` (sommets et arêtes) et `s3a://lake/gold/graph_analysis/`
+(un sous-dossier `tenant_id=...` par client) ; métriques pour un tableau de bord dans
+`docs/logs/14_part6_dashboard_metrics.json`.
+
 ## Organisation du dépôt
 
 ```
@@ -127,11 +185,11 @@ docker-compose.yml          services de la plateforme
 docker/spark/               Dockerfile (cibles spark et jupyter) et requirements
 conf/spark-defaults.conf    configuration Spark partagée (S3A/MinIO, Delta, event log)
 src/common/                 fabrique de SparkSession (get_spark, lake_path)
-jobs/                       scripts PySpark (Partie 1 ; streaming en Jalon 2)
-notebooks/                  notebooks exécutés des Parties 2 et 3
-data/                       générateurs (reconstitués) et référentiel restaurants.json
-scripts/                    vérifications et validation des données
-graph/graphx-scala/         traitement GraphX en Scala (Jalon 2)
+jobs/                       scripts PySpark (Partie 1) et jobs de streaming (jobs/streaming/, Parties 4 et 5)
+notebooks/                  notebooks exécutés des Parties 2, 3 et 6
+data/                       générateurs (reconstitués), référentiel restaurants.json, générateur du graphe (data/graph/)
+scripts/                    vérifications, validation des données, injection d'un événement en retard
+graph/graphx-scala/         traitement GraphX en Scala (sbt)
 docs/rapport/               rapport LaTeX et PDF
 docs/captures/              captures Spark UI et MinIO
 docs/logs/                  preuves d'exécution : sorties, métriques, plans, exports de Spark UI
