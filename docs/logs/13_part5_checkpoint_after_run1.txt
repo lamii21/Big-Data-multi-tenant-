@@ -1,0 +1,17 @@
+### 2026-11-28T22:08:53Z checkpoint p5_silver
+[2026-11-28 21:58:24 UTC]    45B STANDARD metadata
+[2026-11-28 22:08:53 UTC]     0B commits/
+[2026-11-28 22:08:53 UTC]     0B offsets/
+[2026-11-28 22:08:53 UTC]     0B sources/
+[2026-11-28 22:08:53 UTC]     0B state/
+[2026-11-28 22:01:00 UTC]   757B STANDARD 6
+[2026-11-28 22:01:30 UTC]   757B STANDARD 7
+[2026-11-28 22:02:00 UTC]   757B STANDARD 8
+[2026-11-28 22:02:30 UTC]   757B STANDARD 9
+--- offsets/21
+v1
+{"batchWatermarkMs":1795902480000,"batchTimestampMs":1795903710005,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.optimizer.pruneFiltersCanPruneStreamingSubplan":"false","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"4"}}
+{"orders":{"2":8903,"1":9343,"0":8887}}
+--- commits/21
+v1
+{"nextBatchWatermarkMs":1795902510000}

@@ -1,0 +1,56 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/28 22:09:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/11/28 22:09:05 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+[Stage 0:>                                                          (0 + 2) / 2]                                                                                [Stage 1:=============================>                             (1 + 1) / 2]                                                                                [Stage 4:>                                                         (0 + 4) / 21][Stage 4:=====>                                                    (2 + 4) / 21][Stage 4:===========>                                              (4 + 4) / 21][Stage 4:================>                                         (6 + 4) / 21][Stage 4:======================>                                   (8 + 4) / 21][Stage 4:===========================>                             (10 + 4) / 21][Stage 4:================================>                        (12 + 4) / 21][Stage 4:======================================>                  (14 + 4) / 21][Stage 4:========================================>                (15 + 4) / 21][Stage 4:================================================>        (18 + 3) / 21][Stage 4:===================================================>     (19 + 2) / 21]                                                                                [Stage 7:>                                                         (0 + 4) / 21][Stage 7:===========>                                              (4 + 4) / 21][Stage 7:======================>                                   (8 + 4) / 21][Stage 7:================================>                        (12 + 4) / 21][Stage 7:===========================================>             (16 + 4) / 21][Stage 7:================================================>        (18 + 3) / 21][Stage 7:======================================================>  (20 + 1) / 21]                                                                                [Stage 13:==========>                                              (4 + 4) / 21][Stage 13:===================>                                     (7 + 4) / 21][Stage 13:=====================>                                   (8 + 4) / 21][Stage 13:================================>                       (12 + 4) / 21][Stage 13:==========================================>             (16 + 4) / 21][Stage 13:=====================================================>  (20 + 1) / 21]                                                                                [Stage 16:>                                                        (0 + 4) / 21][Stage 16:==========>                                              (4 + 4) / 21][Stage 16:=====================>                                   (8 + 4) / 21][Stage 16:================================>                       (12 + 4) / 21][Stage 16:==========================================>             (16 + 4) / 21][Stage 16:=====================================================>  (20 + 1) / 21]                                                                                {
+  "stage": "after_run1",
+  "checkpoint_p5_silver": {
+    "initial": {
+      "orders": {
+        "2": 5063,
+        "1": 5317,
+        "0": 4905
+      }
+    },
+    "last_committed_batch": 21,
+    "last_offsets": {
+      "orders": {
+        "2": 8903,
+        "1": 9343,
+        "0": 8887
+      }
+    },
+    "batches_in_offsets_log": 22,
+    "batches_committed": 22
+  },
+  "silver_rows": 11623,
+  "silver_distinct_order_status": 11623,
+  "silver_duplicates": 0,
+  "silver_partitions_city": [
+    "Agadir",
+    "Casablanca",
+    "Fes",
+    "Marrakech",
+    "Meknes",
+    "Oujda",
+    "Rabat",
+    "Tanger"
+  ],
+  "silver_offset_range": {
+    "1": [
+      5317,
+      9342,
+      3956
+    ],
+    "2": [
+      5063,
+      8902,
+      3765
+    ],
+    "0": [
+      4905,
+      8886,
+      3902
+    ]
+  }
+}

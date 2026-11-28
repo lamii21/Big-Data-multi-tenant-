@@ -1,0 +1,14 @@
+### 2026-11-28T22:36:14Z — après le run 2 (producteur arrêté, flux vidé)
+GROUP                TOPIC   PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG
+sbd-p5_silver        orders  0          18881           18881           0
+sbd-p5_silver        orders  1          19085           19085           0
+sbd-p5_silver        orders  2          18865           18865           0
+sbd-p5_gold_tumbling orders  0          18881           18881           0
+sbd-p5_gold_tumbling orders  1          19085           19085           0
+sbd-p5_gold_tumbling orders  2          18865           18865           0
+sbd-p5_gold_sliding  orders  0          18881           18881           0
+sbd-p5_gold_sliding  orders  1          19085           19085           0
+sbd-p5_gold_sliding  orders  2          18865           18865           0
+sbd-p5_gold_sessions orders  0          18881           18881           0
+sbd-p5_gold_sessions orders  1          19085           19085           0
+sbd-p5_gold_sessions orders  2          18865           18865           0

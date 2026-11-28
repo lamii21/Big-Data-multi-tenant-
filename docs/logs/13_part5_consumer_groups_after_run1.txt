@@ -1,0 +1,20 @@
+### 2026-11-28T22:08:49Z — après l'arrêt du run 1
+sbd-p5_gold_tumbling
+sbd-p5_gold_sliding
+sbd-p5_gold_sessions
+sbd-p5_silver
+
+
+Consumer group 'sbd-p5_silver' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+sbd-p5_silver   orders          0          8887            9037            150             -               -               -
+sbd-p5_silver   orders          1          9343            9477            134             -               -               -
+sbd-p5_silver   orders          2          8903            9057            154             -               -               -
+
+Consumer group 'sbd-p5_gold_tumbling' has no active members.
+
+GROUP                TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+sbd-p5_gold_tumbling orders          0          8682            9052            370             -               -               -
+sbd-p5_gold_tumbling orders          1          9150            9484            334             -               -               -
+sbd-p5_gold_tumbling orders          2          8712            9058            346             -               -               -

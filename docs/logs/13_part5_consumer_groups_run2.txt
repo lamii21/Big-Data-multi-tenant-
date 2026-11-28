@@ -1,0 +1,18 @@
+### 2026-11-28T22:11:42Z — pendant le run 2 (4 requêtes actives)
+$ kafka-consumer-groups.sh --list
+sbd-p5_gold_tumbling
+sbd-p5_gold_sliding
+sbd-p5_gold_sessions
+sbd-p5_silver
+
+$ kafka-consumer-groups.sh --describe --group sbd-p5_silver
+
+Consumer group 'sbd-p5_silver' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+sbd-p5_silver   orders          0          10103           10203           100             -               -               -
+sbd-p5_silver   orders          1          10511           10597           86              -               -               -
+sbd-p5_silver   orders          2          10082           10197           115             -               -               -
+# Aucun groupe spark-kafka-source-* n'apparaît : la source Kafka de Spark utilise assign() (pas de
+# subscribe), ne rejoint donc aucun groupe et ne commite jamais d'offset. Sa position est dans le checkpoint.
+# Les groupes sbd-* sont alimentés par notre StreamingQueryListener (offset de fin de chaque micro-batch).

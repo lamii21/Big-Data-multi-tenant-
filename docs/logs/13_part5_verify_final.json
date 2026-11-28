@@ -1,0 +1,137 @@
+{
+  "stage": "final",
+  "checkpoint_p5_silver": {
+    "initial": {
+      "orders": {
+        "2": 5063,
+        "1": 5317,
+        "0": 4905
+      }
+    },
+    "last_committed_batch": 70,
+    "last_offsets": {
+      "orders": {
+        "2": 18865,
+        "1": 19085,
+        "0": 18881
+      }
+    },
+    "batches_in_offsets_log": 71,
+    "batches_committed": 71
+  },
+  "silver_rows": 40751,
+  "silver_distinct_order_status": 40751,
+  "silver_duplicates": 0,
+  "silver_partitions_city": [
+    "Agadir",
+    "Casablanca",
+    "Fes",
+    "Marrakech",
+    "Meknes",
+    "Oujda",
+    "Rabat",
+    "Tanger"
+  ],
+  "silver_offset_range": {
+    "1": [
+      5317,
+      19084,
+      13522
+    ],
+    "2": [
+      5063,
+      18864,
+      13525
+    ],
+    "0": [
+      4905,
+      18880,
+      13704
+    ]
+  },
+  "kafka_range": {
+    "start": {
+      "orders": {
+        "2": 5063,
+        "1": 5317,
+        "0": 4905
+      }
+    },
+    "end": {
+      "orders": {
+        "2": 18865,
+        "1": 19085,
+        "0": 18881
+      }
+    },
+    "messages": 41546,
+    "messages_expected_by_offsets": 41546,
+    "distinct_order_status": 40751,
+    "duplicates_in_kafka": 795
+  },
+  "exactly_once": {
+    "missing_in_silver": 0,
+    "unexpected_in_silver": 0,
+    "silver_duplicates": 0,
+    "ok": true
+  },
+  "gold_vs_silver": {
+    "gold_rows": 47,
+    "recomputed_rows": 47,
+    "mismatches": 0
+  },
+  "gold_history_versions": 69,
+  "time_travel": {
+    "rows_version_1": 8,
+    "rows_latest": 47
+  },
+  "gold_tumbling_totals": [
+    {
+      "window_start": "2026-11-28 21:40:00",
+      "created": 20,
+      "delivered": 0,
+      "revenue_mad": 0.0
+    },
+    {
+      "window_start": "2026-11-28 21:50:00",
+      "created": 757,
+      "delivered": 640,
+      "revenue_mad": 122076.6
+    },
+    {
+      "window_start": "2026-11-28 22:00:00",
+      "created": 3911,
+      "delivered": 3714,
+      "revenue_mad": 704975.38
+    },
+    {
+      "window_start": "2026-11-28 22:10:00",
+      "created": 3926,
+      "delivered": 3621,
+      "revenue_mad": 692428.15
+    },
+    {
+      "window_start": "2026-11-28 22:20:00",
+      "created": 3888,
+      "delivered": 3507,
+      "revenue_mad": 678257.38
+    },
+    {
+      "window_start": "2026-11-28 22:30:00",
+      "created": 1332,
+      "delivered": 1213,
+      "revenue_mad": 227758.56
+    }
+  ],
+  "sliding": {
+    "rows": 87,
+    "windows": 11
+  },
+  "sessions": {
+    "n": 108,
+    "avg": 4.4,
+    "max": 12.2,
+    "couriers": 102
+  },
+  "sessions_history_versions": 70
+}
