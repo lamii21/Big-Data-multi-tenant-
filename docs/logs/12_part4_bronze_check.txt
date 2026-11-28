@@ -1,0 +1,7 @@
+fichiers JSON Bronze : 49
+messages : 9177
+--- message de test (conservé par le sink sans état)
+{"key":"ORD-LATE-0001","value":"{\"order_id\":\"ORD-LATE-0001\",\"restaurant_id\":\"R-001\",\"customer_id\":\"C-00001\",\"city\":\"Casablanca\",\"status\":\"CREATED\",\"amount_mad\":100.0,\"items_count\":1,\"distance_km\":1.0,\"courier_id\":\"L-CAS-01\",\"event_time\":\"2026-11-28T21:35:15Z\"}","topic":"orders","partition":0,"offset":1710,"timestamp":"2026-11-28T21:50:15.742Z"}
+--- premier message
+{"key":"ORD-1002995","value":"{\"order_id\":\"ORD-1002995\",\"restaurant_id\":\"R-072\",\"customer_id\":\"C-15884\",\"city\":\"Rabat\",\"status\":\"CREATED\",\"amount_mad\":195.3,\"items_count\":2,\"distance_km\":5.5,\"courier_id\":\"L-RAB-11\",\"event_time\":\"2026-11-28T21:49:30Z\"}","topic":"orders","partition":2,"offset":1482,"timestamp":"2026-11-28T21:49:30.279Z"}
+lignes lues par p4_bronze_raw : 9177

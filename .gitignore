@@ -2,6 +2,8 @@
 # Données générées (le jeu d'historique se régénère avec producer.py)
 data/generated/
 *.jsonl
+# ... sauf les journaux de métriques streaming (preuves citées dans le rapport)
+!docs/logs/*.jsonl
 # Python / Jupyter
 __pycache__/
 *.pyc

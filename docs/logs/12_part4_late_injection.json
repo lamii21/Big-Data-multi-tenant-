@@ -1,0 +1,1 @@
+{"sent_at": "2026-11-28T21:50:15Z", "event": {"order_id": "ORD-LATE-0001", "restaurant_id": "R-001", "customer_id": "C-00001", "city": "Casablanca", "status": "CREATED", "amount_mad": 100.0, "items_count": 1, "distance_km": 1.0, "courier_id": "L-CAS-01", "event_time": "2026-11-28T21:35:15Z"}, "partition": 0, "offset": 1710}
