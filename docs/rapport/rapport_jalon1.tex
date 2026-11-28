@@ -23,16 +23,17 @@
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
 
-\graphicspath{{../captures/}}
+\graphicspath{{../captures/}{images/}}
 \setlist{itemsep=2pt,topsep=3pt}
 \captionsetup{font=small,labelfont=bf}
 
-% ---------- À compléter par le binôme ----------
-\newcommand{\etudiantA}{Prénom NOM (étudiant 1)}
-\newcommand{\etudiantB}{Prénom NOM (étudiant 2)}
-\newcommand{\encadrant}{Nom de l'enseignant}
 \newcommand{\depot}{\url{https://github.com/lamii21/Big-Data-multi-tenant-}}
-% -----------------------------------------------
+\definecolor{primaryColor}{RGB}{0,84,147}
+
+% Logo : affiché s'il existe dans images/, sinon cadre réservé
+\newcommand{\logo}[2]{%
+  \IfFileExists{images/#1}{\includegraphics[height=#2]{images/#1}}%
+  {\fbox{\parbox[c][#2][c]{3.5cm}{\centering\small logo\\\texttt{images/#1}}}}}
 
 \definecolor{codebg}{RGB}{246,248,250}
 \definecolor{codekw}{RGB}{0,92,197}
@@ -65,25 +66,94 @@
 
 % ============================== PAGE DE TITRE ==============================
 \begin{titlepage}
+\thispagestyle{empty}
 \centering
-\vspace*{2cm}
-{\large Projet Écosystème Big Data 2 — Année universitaire 2026–2027\par}
-\vspace{1.5cm}
-{\LARGE\bfseries Plateforme Big Data pour un SaaS multi-tenant\par}
+\setlength{\parindent}{0pt}
+
+% ---------- Logos ----------
+\begin{minipage}{0.45\textwidth}
+\raggedright
+\logo{emsi.png}{5cm}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\raggedleft
+\logo{honoris.png}{2.6cm}
+\end{minipage}
+
+\vspace{0.6cm}
+\rule{\textwidth}{0.8pt}
 \vspace{0.4cm}
-{\Large Analyse des activités avec Apache Spark et Kafka\par}
-\vspace{1.2cm}
-{\Large\bfseries Rapport du Jalon 1 : Parties 1, 2 et 3 (traitement batch)\par}
-\vspace{2cm}
-{\large \etudiantA \\[2pt] \etudiantB\par}
-\vspace{1cm}
-{\large Encadrant : \encadrant\par}
+
+{\Large\textbf{Projet Écosystème Big Data 2}}
+
+\vspace{0.2cm}
+
+{\large Rapport du Jalon 1 : Parties 1, 2 et 3 (traitement batch)}
+
+\vspace{0.1cm}
+
+{\large 5\textsuperscript{ème} année Ingénierie Informatique et Réseaux (5IIR)}
+
+\vspace{0.4cm}
+\rule{\textwidth}{0.8pt}
+
+\vspace{1.4cm}
+
+{\large Sous le thème}
+
+\vspace{0.35cm}
+
+{\huge\bfseries\color{primaryColor} Plateforme Big Data pour un SaaS multi-tenant}
+
+\vspace{0.4cm}
+
+{\Large\bfseries Analyse des activités en temps réel avec Apache Spark, Kafka,
+GraphX et GraphFrames}
+
+\vspace{1.4cm}
+
+% ---------- Binôme / encadrement ----------
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Réalisé par :}
+
+\vspace{0.25cm}
+
+EL JABRI \textsc{Lamiae}
+
+\vspace{0.1cm}
+
+TEMMAR \textsc{Inass}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\raggedleft
+\textbf{Encadrant :}
+
+\vspace{0.25cm}
+
+M. \textsc{HAMAL Oussama}
+\end{minipage}
+
 \vfill
-\begin{tabular}{ll}
-Dépôt Git & \depot \\
-Pile technique & Spark 3.5.9 (Scala 2.12, Java 17), Kafka 3.9.1 (KRaft), MinIO, Docker Compose \\
-\end{tabular}
-\vspace{1cm}
+
+{\small
+\begin{tabular}{rl}
+\textbf{Dépôt Git :} & \depot \\
+\textbf{Pile technique :} & Spark 3.5.9 (Scala 2.12, Java 17), Kafka 3.9.1 (KRaft), MinIO, Docker Compose \\
+\end{tabular}}
+
+\vspace{0.5cm}
+\rule{\textwidth}{0.8pt}
+\vspace{0.25cm}
+
+{\large\textbf{Année Universitaire 2026 -- 2027}}
+
+\vspace{0.15cm}
+
+{\small École Marocaine des Sciences de l'Ingénieur (EMSI)}
+
 \end{titlepage}
 
 \tableofcontents
