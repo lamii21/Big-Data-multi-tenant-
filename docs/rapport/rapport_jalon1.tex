@@ -1,0 +1,521 @@
+% =====================================================================
+%  Rapport — Jalon 1 (Parties 1, 2 et 3)
+%  Projet Écosystème Big Data 2 — EMSI 5e année — 2026-2027
+%  Compilation : pdflatex rapport_jalon1.tex (deux passes)
+%  Les figures sont lues dans ../captures/
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../captures/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------- À compléter par le binôme ----------
+\newcommand{\etudiantA}{Prénom NOM (étudiant 1)}
+\newcommand{\etudiantB}{Prénom NOM (étudiant 2)}
+\newcommand{\encadrant}{Nom de l'enseignant}
+\newcommand{\depot}{\url{https://github.com/lamii21/Big-Data-multi-tenant-}}
+% -----------------------------------------------
+
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{codekw}{RGB}{0,92,197}
+\definecolor{codecm}{RGB}{106,115,125}
+\definecolor{codestr}{RGB}{3,47,98}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  frame=single, rulecolor=\color{black!15},
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, xleftmargin=2pt, xrightmargin=2pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {ç}{{\c c}}1
+           {ô}{{\^o}}1 {É}{{\'E}}1 {î}{{\^i}}1 {ù}{{\`u}}1 {→}{{$\rightarrow$}}2
+}
+\lstdefinestyle{plan}{language={},basicstyle=\ttfamily\scriptsize,breaklines=true}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Écosystème Big Data 2 — Jalon 1}
+\rhead{\small EMSI 5\textsuperscript{e} année}
+\cfoot{\small \thepage}
+
+\newcommand{\mesure}{\textcolor{teal!70!black}{\textbf{[mesuré]}}}
+\newcommand{\theorie}{\textcolor{blue!60!black}{\textbf{[théorie]}}}
+
+\begin{document}
+
+% ============================== PAGE DE TITRE ==============================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\large Projet Écosystème Big Data 2 — Année universitaire 2026–2027\par}
+\vspace{1.5cm}
+{\LARGE\bfseries Plateforme Big Data pour un SaaS multi-tenant\par}
+\vspace{0.4cm}
+{\Large Analyse des activités avec Apache Spark et Kafka\par}
+\vspace{1.2cm}
+{\Large\bfseries Rapport du Jalon 1 : Parties 1, 2 et 3 (traitement batch)\par}
+\vspace{2cm}
+{\large \etudiantA \\[2pt] \etudiantB\par}
+\vspace{1cm}
+{\large Encadrant : \encadrant\par}
+\vfill
+\begin{tabular}{ll}
+Dépôt Git & \depot \\
+Pile technique & Spark 3.5.9 (Scala 2.12, Java 17), Kafka 3.9.1 (KRaft), MinIO, Docker Compose \\
+\end{tabular}
+\vspace{1cm}
+\end{titlepage}
+
+\tableofcontents
+\vspace{0.6cm}
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Conventions.} Les valeurs marquées \mesure{} ont été produites par nos exécutions
+(sorties des notebooks et fichiers \texttt{docs/logs/} du dépôt). Les explications marquées
+\theorie{} relèvent du fonctionnement général de Spark.
+\textbf{Données.} Le générateur \texttt{producer.py} et le fichier \texttt{restaurants.json}
+mentionnés par le sujet ne nous ayant pas été transmis, nous les avons \textbf{reconstitués}
+d'après le cahier des charges (200 restaurants, \(\approx\)5\,\% d'événements en retard de 1 à 15 min,
+\(\approx\)2\,\% de doublons, graine fixe pour la reproductibilité). Ils sont documentés dans
+\texttt{data/README.md} et ne sont pas présentés comme les fichiers originaux.}}
+\newpage
+
+% ============================== PARTIE 1 ==============================
+\section{Partie 1 — Mise en place du cluster et positionnement}
+
+\subsection{Déploiement}
+L'environnement est décrit dans un unique \texttt{docker-compose.yml} (projet \texttt{saas-bigdata}) :
+Kafka 3.9.1 en mode KRaft (topic \texttt{orders}, 3 partitions, créé par un conteneur d'initialisation),
+MinIO (bucket \texttt{lake} avec les préfixes \texttt{bronze/}, \texttt{silver/}, \texttt{gold/},
+\texttt{checkpoints/}), un Spark Master, deux Spark Workers (4 cœurs et 5\,Gio chacun),
+un Spark History Server et JupyterLab. Driver et executors utilisent \textbf{la même image}
+(Spark 3.5.9, Python 3.10), ce qui évite toute incompatibilité de version Python entre le driver
+et les workers ; les connecteurs (Kafka, \texttt{hadoop-aws} pour S3A, Delta Lake 3.3.2,
+GraphFrames 0.8.3) y sont intégrés.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,trim=0 520 0 0,clip]{01_spark_master_2_workers.png}
+\caption{Spark Master UI (port 8080) : deux Workers \texttt{ALIVE}, 8 cœurs et 10\,Gio au total.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,trim=0 400 0 0,clip]{02b_minio_silver_partitions.png}
+\caption{Console MinIO : bucket \texttt{lake} (ici la couche Silver écrite en Partie 3).}
+\end{figure}
+
+La SparkSession connectée au Master affiche \mesure{} :
+\begin{lstlisting}[style=plan]
+Version Spark      : 3.5.9            Master  : spark://spark-master:7077
+appName            : part1-cluster-check      applicationId : app-20261114161636-0000
+defaultParallelism : 8                Executors enregistrés : 4   Driver (hôte) : jupyter
+Exécution distribuée : spark-worker-1 500000 éléments | spark-worker-2 500000 éléments
+\end{lstlisting}
+
+\subsection{Rôles dans notre déploiement}
+\begin{itemize}
+\item \textbf{Driver} : le processus Python du notebook, dans le conteneur \texttt{jupyter}
+  (mode client). Il construit le DAG, le découpe en stages et en tâches, les planifie et
+  collecte les résultats des actions (\texttt{collect}, \texttt{count}).
+\item \textbf{SparkContext} (encapsulé dans la \texttt{SparkSession}) : point d'entrée créé par
+  le driver. Il se connecte au Cluster Manager (\texttt{spark://spark-master:7077}), demande
+  les ressources et crée les RDD.
+\item \textbf{Cluster Manager} : le Spark Master en mode \emph{standalone}. Il connaît les
+  ressources des deux workers et y lance les executors (limite \texttt{spark.cores.max=4}).
+\item \textbf{Executors} : 4 JVM de 2 cœurs et 2\,Gio, deux par worker. Elles exécutent les
+  tâches (une par partition), gardent les données en cache et écrivent les fichiers de shuffle.
+  La figure~\ref{fig:executors} montre leur répartition sur les deux hôtes.
+\end{itemize}
+
+\subsection{Deux limites de MapReduce corrigées par Spark}
+\begin{enumerate}
+\item \textbf{Écriture sur disque entre chaque étape.} En MapReduce, notre chaîne
+  \og filtre \(\rightarrow\) dédoublonnage \(\rightarrow\) agrégation \fg{} demanderait deux jobs
+  enchaînés, chacun relisant et réécrivant ses résultats dans HDFS. Spark garde les résultats
+  intermédiaires en mémoire et permet de les mettre en cache : en Partie 2, les commandes
+  dédoublonnées (2,4\,Mio) sont calculées une fois puis réutilisées par le CA, le panier moyen et
+  le top~5 (\(0{,}43\) s depuis le cache contre \(3{,}18\) s pour le premier calcul \mesure{}).
+\item \textbf{Modèle batch uniquement, API limitée à map/reduce.} MapReduce ne traite pas de flux
+  et n'offre ni jointure ni SQL. Or le projet doit consommer Kafka en continu (Parties 4--5),
+  joindre au référentiel et produire des fenêtres temporelles. Spark couvre ces besoins avec un
+  même moteur : RDD, Spark SQL/DataFrames, Structured Streaming et GraphX.
+\end{enumerate}
+
+% ============================== PARTIE 2 ==============================
+\section{Partie 2 — Traitement batch avec SparkCore (RDD)}
+
+\subsection{Données et traitement}
+\texttt{producer.py --mode file --n 50000} a produit \texttt{orders\_history.jsonl} :
+\textbf{150\,281 événements} (50\,000 commandes, 4,92\,\% de retards, 2,02\,\% de doublons \mesure{}),
+copiés dans \texttt{lake/bronze/history/} (contrôle SHA-256). Le fichier est lu avec
+\texttt{sc.textFile} (8 partitions), parsé avec \texttt{json.loads}, puis filtré sur
+\texttt{DELIVERED} : 46\,977 événements, dont \textbf{949 doublons} écartés par
+\texttt{reduceByKey} sur \texttt{order\_id}, soit \textbf{46\,028 commandes livrées}. Sans ce
+dédoublonnage, le CA serait surestimé de 182\,425,59 MAD.
+
+\begin{lstlisting}[language=Python]
+delivered = events.filter(lambda e: e["status"] == "DELIVERED")
+delivered_unique = (delivered.map(lambda e: (e["order_id"], e))
+                    .reduceByKey(lambda a, b: a).values()).cache()
+ca_by_city = delivered_unique.map(lambda e: (e["city"], e["amount_mad"])).reduceByKey(add)
+sum_count  = (delivered_unique.map(lambda e: (e["city"], e["amount_mad"]))
+              .aggregateByKey((0.0, 0), lambda acc, x: (acc[0] + x, acc[1] + 1),
+                              lambda a, b: (a[0] + b[0], a[1] + b[1])))   # un seul passage
+top5 = count_by_rest.takeOrdered(5, key=lambda kv: (-kv[1], kv[0]))
+\end{lstlisting}
+
+\subsection{Résultats \mesure{}}
+\begin{table}[H]
+\centering\small
+\begin{minipage}[t]{0.50\linewidth}\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Ville & CA (MAD) & Cmd. & Panier (MAD) \\
+\midrule
+Casablanca & 2\,441\,036,72 & 12\,592 & 193,86 \\
+Marrakech  & 1\,252\,086,80 & 6\,399  & 195,67 \\
+Agadir     & 1\,066\,986,41 & 5\,407  & 197,33 \\
+Rabat      & 1\,003\,432,78 & 5\,498  & 182,51 \\
+Tanger     &   953\,252,19 & 4\,893  & 194,82 \\
+Fes        &   872\,019,55 & 4\,599  & 189,61 \\
+Oujda      &   833\,093,75 & 4\,594  & 181,34 \\
+Meknes     &   377\,737,33 & 2\,046  & 184,62 \\
+\midrule
+\textbf{Total} & \textbf{8\,799\,645,53} & \textbf{46\,028} & \textbf{191,18} \\
+\bottomrule
+\end{tabular}
+\caption{CA et panier moyen par ville.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{clrr}
+\toprule
+\# & Restaurant (ville) & Cmd. & CA (MAD) \\
+\midrule
+1 & R-157 (Agadir)     & 1\,863 & 416\,203 \\
+2 & R-188 (Oujda)      & 1\,157 & 242\,785 \\
+3 & R-013 (Casablanca) & 904    & 106\,560 \\
+4 & R-147 (Tanger)     & 890    & 154\,245 \\
+5 & R-012 (Casablanca) & 728    & 152\,654 \\
+\bottomrule
+\end{tabular}
+\caption{Top 5 des restaurants par commandes livrées (\texttt{takeOrdered}, identique à
+\texttt{sortBy + take}).}
+\end{minipage}
+\end{table}
+
+\subsection{Lineage, transformations et actions}
+\begin{lstlisting}[style=plan]
+(8) PythonRDD[17] at collect                                   <- action
+ |  MapPartitionsRDD[16] | ShuffledRDD[15] at partitionBy       <- 2e shuffle (CA par ville)
+ +-(8) PairwiseRDD[14] at reduceByKey
+    |  PythonRDD[9]  CachedPartitions: 8; MemorySize: 2.4 MiB  <- delivered_unique en cache
+    |  MapPartitionsRDD[8] | ShuffledRDD[7] at partitionBy     <- 1er shuffle (dédoublonnage)
+    +-(8) PairwiseRDD[6] at reduceByKey
+       |  s3a://lake/bronze/history/orders_history.jsonl HadoopRDD[0] at textFile
+\end{lstlisting}
+\begin{itemize}
+\item \textbf{Transformations (\emph{lazy})} : \texttt{textFile}, \texttt{map}, \texttt{filter},
+  \texttt{flatMap}, \texttt{reduceByKey}, \texttt{aggregateByKey}, \texttt{mapValues},
+  \texttt{values}, \texttt{sortBy}, \texttt{cache}. Elles ne font qu'enrichir le lineage.
+\item \textbf{Actions} : \texttt{count}, \texttt{collect}, \texttt{collectAsMap},
+  \texttt{takeOrdered}, \texttt{take}. Chacune déclenche un job.
+\item Chaque \texttt{+-} du lineage marque une \textbf{frontière de stage} (dépendance large).
+\end{itemize}
+
+\subsection{DAG, stages et shuffle}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth,trim=0 745 1430 430,clip]{03_p2_dag_ca_par_ville_job6.png}
+\caption{DAG du job \og CA par ville \fg{} (Spark UI) : 3 stages, dont le premier est
+\emph{skipped}. Le point vert signale la lecture du RDD en cache.}
+\end{figure}
+
+\mesure{} Le job compte \textbf{3 stages} et 24 tâches (8 par stage) :
+le stage 8 (lecture, parsing, filtre, clé \texttt{order\_id}) est \emph{skipped} car ses fichiers
+de shuffle ont déjà été produits par le job précédent ; le stage 9 finalise le dédoublonnage et
+émet les paires \texttt{(ville, montant)} (3,8\,Kio de shuffle écrit) ; le stage 10 additionne par
+ville et renvoie le résultat au driver.
+
+\theorie{} \texttt{reduceByKey} provoque un \textbf{shuffle} : toutes les valeurs d'une même clé
+doivent se retrouver dans la même partition. Chaque tâche du stage amont pré-agrège localement
+(\emph{combiner}), partitionne ses sorties par hachage de la clé et les écrit sur disque ; les
+tâches du stage aval les récupèrent par le réseau. C'est pourquoi \texttt{reduceByKey} est
+préférable à \texttt{groupByKey} : seules 8 sommes partielles par partition traversent le réseau
+(3,8\,Kio), et non les 46\,028 montants.
+
+\theorie{} \textbf{Tolérance aux pannes.} Un RDD n'est pas répliqué : Spark mémorise la suite de
+transformations qui le produit (le lineage). Si un executor disparaît, seules les partitions
+perdues sont recalculées, en rejouant le lineage depuis la source (ici le fichier S3, relisible)
+ou depuis le dernier fichier de shuffle encore disponible. Le cache n'est qu'une optimisation : une
+partition en cache perdue est elle aussi recalculée.
+
+\mesure{} La distribution est effective : 82 tâches sur chaque worker, et les 8 partitions se
+répartissent 4/4 entre \texttt{spark-worker-1} et \texttt{spark-worker-2}.
+
+% ============================== PARTIE 3 ==============================
+\section{Partie 3 — Spark SQL et DataFrames}
+
+\subsection{Lecture avec schéma explicite}
+Les deux sources sont lues avec un \texttt{StructType} (sans inférence) :
+\begin{lstlisting}[language=Python]
+ORDER_SCHEMA = StructType([StructField("order_id", StringType()), ...,
+    StructField("amount_mad", DoubleType()), StructField("items_count", IntegerType()),
+    StructField("distance_km", DoubleType()), StructField("event_time", TimestampType())])
+events = spark.read.schema(ORDER_SCHEMA).json(HISTORY)       # aucun job lancé
+\end{lstlisting}
+\mesure{} 150\,281 lignes, 0 ligne non conforme (contrôle par \texttt{\_corrupt\_record}),
+0 valeur nulle, 8 partitions comme le RDD. La lecture avec schéma prend 0,03 à 0,06\,s et ne
+lance \textbf{aucun job} ; l'inférence prend 0,5 à 1,6\,s et lance un job qui lit tout le fichier.
+Elle produit en outre des types moins précis : \texttt{items\_count} en \texttt{bigint} et surtout
+\texttt{event\_time} en \texttt{string}, ce qui rendrait le watermark de la Partie 4 impossible
+sans conversion.
+
+\subsection{CA par ville : API DataFrame et SQL}
+\begin{lstlisting}[language=Python]
+delivered = events.filter(F.col("status") == "DELIVERED").dropDuplicates(["order_id"])
+ca_city = delivered.groupBy("city").agg(F.sum("amount_mad").alias("ca_mad"),
+                                        F.count("*").alias("commandes"),
+                                        F.avg("amount_mad").alias("panier_moyen_mad"))
+events.createOrReplaceTempView("orders_history")
+spark.sql("""WITH d AS (SELECT order_id, first(city) AS city, first(amount_mad) AS amount_mad
+                      FROM orders_history WHERE status = 'DELIVERED' GROUP BY order_id)
+             SELECT city, sum(amount_mad) AS ca_mad, count(*) AS commandes FROM d GROUP BY city""")
+\end{lstlisting}
+\mesure{} DataFrame, SQL et RDD donnent \textbf{exactement les mêmes résultats} (46\,028 commandes,
+8\,799\,645,53 MAD, mêmes paniers moyens et même top~5) : la comparaison de performance porte donc
+sur un calcul identique.
+
+\subsection{Jointure avec le référentiel et CA par catégorie}
+La jointure \texttt{orders} \(\bowtie\) \texttt{restaurants} sur \texttt{restaurant\_id} conserve
+les 46\,028 commandes (ni perte ni duplication) et produit 57 couples catégorie \(\times\) ville.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrr@{\hspace{1.2cm}}lrrr}
+\toprule
+Catégorie & CA (MAD) & Cmd. & Panier & Catégorie & CA (MAD) & Cmd. & Panier \\
+\midrule
+pizza    & 2\,361\,306 & 11\,208 & 210,68 & healthy    & 623\,056 & 3\,123 & 199,51 \\
+marocain & 2\,330\,467 & 10\,677 & 218,27 & tacos      & 604\,436 & 4\,282 & 141,16 \\
+sushi    & 1\,171\,872 & 4\,176  & 280,62 & shawarma   & 598\,538 & 4\,991 & 119,92 \\
+burger   &   875\,596 & 5\,060  & 173,04 & patisserie & 234\,375 & 2\,511 &  93,34 \\
+\bottomrule
+\end{tabular}
+\caption{CA par catégorie (toutes villes) \mesure{}. Premier couple catégorie \(\times\) ville :
+marocain à Casablanca (726\,167 MAD) ; le détail des 57 couples figure dans le notebook.}
+\end{table}
+
+\subsection{Plan d'exécution de la jointure : \texttt{explain(True)}}
+Extraits commentés de la sortie (complète dans \texttt{docs/logs/10\_part3\_plans.txt}) :
+\begin{lstlisting}[style=plan]
+== Analyzed Logical Plan ==          (plan logique : traduction fidèle du code)
+Sort [ca_mad DESC]
++- Aggregate [category, city], [sum(amount_mad), count(1)]
+   +- Join Inner, (restaurant_id#1 = restaurant_id#20)
+      :- Deduplicate [order_id#0]
+      :  +- Filter (status#4 = DELIVERED)
+      :     +- Relation [order_id, ..., event_time] json             <- 10 colonnes
+      +- Project [restaurant_id, name AS restaurant_name, category]
+         +- Relation [restaurant_id, name, city, category, latitude, longitude] json
+
+== Optimized Logical Plan ==         (après les règles de Catalyst)
++- Join Inner, (restaurant_id#1848 = restaurant_id#20)
+   :- Filter isnotnull(restaurant_id#1848)                           <- filtre ajouté
+   :  +- Aggregate [order_id], [first(restaurant_id), first(city), first(amount_mad)]
+   :     +- Project [order_id, restaurant_id, city, amount_mad]      <- 4 colonnes utiles
+   :        +- Filter (isnotnull(status) AND (status = DELIVERED))
+   +- Project [restaurant_id, category]                              <- name supprimé
+      +- Filter isnotnull(restaurant_id#20)
+
+== Physical Plan ==                  (AdaptiveSparkPlan isFinalPlan=true)
+*(4) BroadcastHashJoin [restaurant_id#1848], [restaurant_id#20], Inner, BuildRight
+:- SortAggregate(key=[order_id], functions=[first(...)])
+:  +- Exchange hashpartitioning(order_id, 8)
+:     +- *(1) Filter (isnotnull(status) AND (status = DELIVERED))
+:        +- FileScan json [order_id,restaurant_id,city,status,amount_mad]
+:             PushedFilters: [IsNotNull(status), EqualTo(status,DELIVERED)]
++- BroadcastExchange HashedRelationBroadcastMode(...)
+   +- FileScan json [restaurant_id,category]
+\end{lstlisting}
+\begin{itemize}
+\item \textbf{Plan logique} : il reprend notre code dans l'ordre (filtre, dédoublonnage, jointure,
+  agrégation, tri), avec toutes les colonnes des deux sources.
+\item \textbf{Plan optimisé par Catalyst} : \emph{column pruning} (seules 4 colonnes sur 10 et
+  2 sur 6 sont conservées), \emph{predicate pushdown} (le filtre \texttt{DELIVERED} descend dans
+  le lecteur : \texttt{PushedFilters}), ajout de \texttt{isnotnull} sur la clé de jointure, et
+  réécriture de \texttt{Deduplicate} en agrégat \texttt{first} par \texttt{order\_id}.
+\item \textbf{Stratégie physique} : \textbf{BroadcastHashJoin}. Le référentiel (200 lignes,
+  28,9\,Kio) est sous le seuil \texttt{autoBroadcastJoinThreshold} (10\,Mio) : il est envoyé à
+  chaque executor, ce qui évite de shuffler les commandes. Les \texttt{*(n)} indiquent les blocs
+  compilés par Tungsten (\emph{whole-stage codegen}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=8.5cm]{08b_p3_sql_bhj_zoom.png}
+\caption{Onglet SQL de Spark UI : le référentiel (200 lignes) passe par un
+\texttt{BroadcastExchange} et rejoint les 46\,028 commandes dans un \texttt{BroadcastHashJoin}.}
+\end{figure}
+
+\mesure{} En forçant un \texttt{SortMergeJoin} (\emph{hint} \texttt{merge}), la médiane passe de
+0,450\,s à 0,492\,s : le plan ajoute un \texttt{Exchange} et un tri des deux côtés. L'écart reste
+faible car le volume est petit.
+
+\subsection{UDF \texttt{distance\_band} contre \texttt{when/otherwise}}
+\begin{lstlisting}[language=Python]
+@F.udf(returnType=StringType())
+def distance_band_udf(d):
+    return None if d is None else "court" if d < 2 else "moyen" if d <= 5 else "long"
+
+def distance_band_native(col):
+    return F.when(col < 2, "court").when(col <= 5, "moyen").when(col > 5, "long")
+\end{lstlisting}
+\mesure{} Les trois versions donnent la même répartition (court 40\,558, moyen 71\,256,
+long 38\,467). Médianes sur 5 exécutions : \textbf{UDF Python 0,346\,s}, UDF pandas (Arrow)
+0,281\,s, \textbf{\texttt{when/otherwise} 0,134\,s}, soit 2,6 fois plus rapide. Le plan physique de
+l'UDF contient un opérateur \texttt{BatchEvalPython} (\texttt{ArrowEvalPython} pour la version
+pandas) ; la version native n'en contient aucun.
+
+\theorie{} Une UDF Python est une boîte noire pour Catalyst : il ne peut ni l'optimiser ni la
+compiler. Chaque ligne est sérialisée de la JVM vers un processus Python, évaluée, puis renvoyée.
+L'expression \texttt{when/otherwise} reste dans la JVM : elle est compilée en bytecode avec le
+reste de l'étape (\emph{whole-stage codegen}) et opère sur le format binaire de Tungsten. L'UDF
+pandas réduit le coût du transfert (lots vectorisés via Arrow) sans le supprimer.
+
+\subsection{Écriture Silver en Parquet partitionné}
+Les événements nettoyés (doublons \texttt{order\_id}+\texttt{status} supprimés), enrichis de la
+catégorie et de \texttt{distance\_band}, sont écrits dans \texttt{lake/silver/orders\_history/}
+avec \texttt{partitionBy("city")}. \mesure{} 147\,244 lignes (150\,281 moins 3\,037 doublons),
+8 dossiers \texttt{city=...}, \textbf{4,3\,Mio contre 32\,Mio de JSON brut} (format colonnaire
+compressé). Une requête filtrée sur une ville ne lit que son dossier
+(\texttt{PartitionFilters: [city = Casablanca]}). Limite : 8 fichiers par ville (un par tâche) ;
+un \texttt{repartition("city")} avant l'écriture en produirait un seul.
+
+\subsection{Comparaison RDD, DataFrame et Dataset}
+\textbf{Protocole.} Même SparkSession, mêmes 4 executors (vérifiés avant et après), 8 partitions
+de lecture et 8 partitions de shuffle pour toutes les variantes, même logique
+(\texttt{DELIVERED} \(\rightarrow\) dédoublonnage \(\rightarrow\) CA par ville), une exécution de chauffe
+puis 5 passes \textbf{entrelacées} avec rotation de l'ordre. Tâches, temps executor et octets sont
+relevés par l'API REST de Spark. Scénario A : lecture depuis S3 sans cache (absence de
+\texttt{InMemoryTableScan} vérifiée dans les plans). Scénario B : données déjà en cache.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Variante (scénario A) & Médiane & Écart-type & Tâches & Temps exec. & Lu & Shuffle écrit & Gain \\
+\midrule
+RDD (PySpark)         & 0,847\,s & 0,151\,s & 24 & 5,04\,s & 34,4\,Mo & 580\,Ko & 1,00\(\times\) \\
+DataFrame (AQE)       & 0,369\,s & 0,041\,s & 10 & 0,93\,s & 34,4\,Mo & 838\,Ko & 2,30\(\times\) \\
+DataFrame sans AQE    & 0,335\,s & 0,046\,s & 24 & 1,18\,s & 34,4\,Mo & 841\,Ko & 2,53\(\times\) \\
+SQL                   & 0,357\,s & 0,046\,s & 10 & 0,99\,s & 34,4\,Mo & 838\,Ko & 2,37\(\times\) \\
+\midrule
+\multicolumn{8}{l}{\emph{Scénario B (cache)} : RDD 0,637\,s ; DataFrame 0,224\,s, soit 2,84\(\times\)} \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark RDD / DataFrame / SQL \mesure{} (application \texttt{app-20261114181835-0005}).}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.40\linewidth}\centering
+\includegraphics[width=\linewidth,trim=0 518 1350 430,clip]{06_p3_dag_rdd_bench_job179.png}
+\end{minipage}\hfill
+\begin{minipage}{0.56\linewidth}\centering
+\includegraphics[width=\linewidth,trim=0 518 1110 470,clip]{07_p3_dag_dataframe_bench_job183.png}
+\end{minipage}
+\caption{DAG d'une même requête : RDD (à gauche, opérations génériques \texttt{textFile}, \texttt{partitionBy},
+\texttt{mapPartitions} qui enveloppent des fonctions Python opaques)
+et DataFrame (à droite, opérateurs \texttt{Scan json}, \texttt{WholeStageCodegen},
+\texttt{SortAggregate}, \texttt{Exchange}).}
+\end{figure}
+
+\textbf{Interprétation \mesure{}.}
+\begin{itemize}
+\item Le DataFrame est \textbf{2,3 à 2,8 fois plus rapide} et consomme \textbf{5,4 fois moins de
+  temps executor}, pour le même volume lu (34,4\,Mo). Le gain vient donc du coût de traitement par
+  ligne, pas d'une lecture plus légère : pour du JSON, le filtre poussé évite la conversion des
+  lignes rejetées, pas leur lecture.
+\item Le gain persiste avec les données en cache (scénario B), donc il ne se limite pas au parsing
+  JSON (\texttt{json.loads} en Python contre le parseur Jackson de la JVM).
+\item En revanche, le DataFrame \textbf{écrit plus de shuffle} (838\,Ko contre 580\,Ko) : son
+  dédoublonnage en \texttt{SortAggregate} transporte des tampons \texttt{first}/\texttt{valueSet}.
+  Tungsten réduit ici le coût CPU, pas le volume réseau.
+\item AQE n'accélère pas ce petit volume : il fusionne les partitions (24 \(\rightarrow\) 10 tâches)
+  mais découpe la requête en 3 jobs. DataFrame et SQL ont des métriques identiques : les deux API
+  passent par le même optimiseur.
+\item Une exécution précédente donnait 2,1 à 2,5\(\times\). Le même pipeline RDD mesurait 1,58\,s
+  en Partie~2 contre 0,85\,s ici : seules les mesures d'une même session sont comparables, d'où le
+  protocole entrelacé.
+\end{itemize}
+
+\textbf{Synthèse \theorie{}.}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{l>{\raggedright}X>{\raggedright}X>{\raggedright\arraybackslash}X}
+\toprule
+ & RDD & DataFrame & Dataset \\
+\midrule
+Typage & objets arbitraires, aucun schéma connu de Spark & schéma (colonnes typées) vérifié à l'exécution & typé à la compilation (case class) \\
+Optimisation & aucune : lambdas opaques & Catalyst (pruning, pushdown, choix de jointure) + Tungsten & Catalyst + Tungsten, mais lambdas typées partiellement opaques \\
+Exécution & PySpark : chaque élément passe par un processus Python & reste dans la JVM, code généré & JVM \\
+Disponibilité & Scala, Java, Python & Scala, Java, Python, R, SQL & Scala, Java uniquement \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison des trois API.}
+\end{table}
+
+\textbf{Limites.} (1) En PySpark, l'écart mêle l'optimisation Catalyst/Tungsten et le coût du
+passage par Python ; en Scala, l'écart RDD/DataFrame serait plus faible (non mesuré).
+(2) Le Dataset n'existe pas en PySpark : il est comparé sur le plan théorique uniquement.
+(3) À 32\,Mio, les coûts fixes (planification, lancement des tâches) pèsent lourd ; les
+proportions peuvent changer à plus grande échelle.
+(4) Une première série de mesures a été écartée : le DataFrame mis en cache pour le benchmark des
+UDF était réutilisé automatiquement par Spark dans le scénario « sans cache » (même plan logique).
+Nous l'avons détecté grâce aux octets lus (6,98\,Mo au lieu de 34,4\,Mo) ; le protocole vérifie
+désormais l'absence de \texttt{InMemoryTableScan}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,trim=0 0 0 220,clip]{09_p3_executors.png}
+\caption{Executors de la Partie 3 : deux executors par worker (172.22.0.8 et 172.22.0.9),
+1\,217 tâches réparties 591/626 entre les deux workers.}
+\label{fig:executors}
+\end{figure}
+
+% ============================== ANNEXE ==============================
+\section*{Annexe — Reproductibilité}
+\addcontentsline{toc}{section}{Annexe — Reproductibilité}
+\begin{lstlisting}[language=bash]
+docker compose build && docker compose up -d
+docker compose exec jupyter python3 data/producer.py --mode file --n 50000
+# Notebooks exécutés : notebooks/02_rdd.ipynb et notebooks/03_dataframe.ipynb
+docker exec sbd-minio mc ls --recursive local/lake/      # couches du lac
+\end{lstlisting}
+Preuves dans le dépôt : \texttt{docs/logs/} (sorties, métriques, plans \texttt{explain},
+exports JSON de Spark UI, listing \texttt{mc ls}) et \texttt{docs/captures/}.
+Applications dans le History Server (port 18080) : Partie~2 \texttt{app-20261114173614-0002},
+Partie~3 \texttt{app-20261114181835-0005}.
+
+\end{document}

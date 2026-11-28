@@ -22,3 +22,11 @@ derby.log
 .vscode/
 Thumbs.db
 .DS_Store
+# LaTeX (fichiers intermédiaires)
+docs/rapport/*.aux
+docs/rapport/*.log
+docs/rapport/*.toc
+docs/rapport/*.out
+docs/rapport/*.synctex.gz
+docs/rapport/*.fls
+docs/rapport/*.fdb_latexmk
